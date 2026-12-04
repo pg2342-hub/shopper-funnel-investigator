@@ -23,9 +23,9 @@ SEEDS = [
     {"id": "S1", "label": "iPhone Safari shoppers stall at payment in December",
      "segment": "os = 'iOS' AND browser = 'Safari' AND session_date BETWEEN DATE '2020-12-01' AND DATE '2020-12-31'",
      "step_from": "added_shipping", "step_to": "added_payment", "share": 0.6},
-    {"id": "S2", "label": "Paid search shoppers abandon carts in January",
-     "segment": "medium = 'cpc' AND session_date >= DATE '2021-01-01'",
-     "step_from": "added_to_cart", "step_to": "began_checkout", "share": 0.5},
+    {"id": "S2", "label": "Shoppers in Canada get stuck on the shipping step",
+     "segment": "country = 'Canada'",
+     "step_from": "began_checkout", "step_to": "added_shipping", "share": 0.5},
     {"id": "S3", "label": "Shoppers landing on the Apparel pages stop adding to cart",
      "segment": "landing_page ILIKE '%apparel%'",
      "step_from": "viewed_item", "step_to": "added_to_cart", "share": 0.45},
@@ -60,19 +60,22 @@ def build(src: Path = db.DATA, out: Path = db.DATA / "seeded") -> dict:
 
 
 def matches(con: duckdb.DuckDBPyConnection, finding: dict, seed: dict) -> dict:
-    """Does a filed finding catch this seed? Same broken step (step_to), and the finding's segment covers
-    at least half of the seed's sessions while at least a quarter of the finding's sessions are seeded ones."""
+    """Does a filed finding catch this seed? Same broken step (step_to); the finding's segment covers at least
+    half of the seed's segment; and it is concentrated on it: seed sessions are at least 3 times more common
+    inside the finding's segment than in the store overall (so "all new visitors" does not count as finding
+    a break that only hit one landing page)."""
     f = finding["finding"]
     if f["step_to"] != seed["step_to"]:
         return {"hit": False, "why": "different step"}
     try:
         seg = db.check_where(f["segment"])
-        a, b, both = con.execute(f"""
+        a, b, both, total = con.execute(f"""
             SELECT COUNT(*) FILTER (WHERE ({seg})), COUNT(*) FILTER (WHERE ({seed['segment']})),
-                   COUNT(*) FILTER (WHERE ({seg}) AND ({seed['segment']}))
+                   COUNT(*) FILTER (WHERE ({seg}) AND ({seed['segment']})), COUNT(*)
             FROM sessions""").fetchone()
     except (duckdb.Error, db.SQLError) as e:
         return {"hit": False, "why": str(e)[:120]}
     recall = both / b if b else 0.0
     precision = both / a if a else 0.0
-    return {"hit": recall >= 0.5 and precision >= 0.25, "recall": round(recall, 3), "precision": round(precision, 3)}
+    lift = precision / (b / total) if b and total else 0.0
+    return {"hit": recall >= 0.5 and lift >= 3, "recall": round(recall, 3), "lift": round(lift, 1)}

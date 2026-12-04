@@ -4,7 +4,7 @@
    "sessions_broken": 199
   },
   "S2": {
-   "sessions_broken": 21
+   "sessions_broken": 426
   },
   "S3": {
    "sessions_broken": 914
@@ -145,10 +145,10 @@
   "session": 360129,
   "viewed_item": 77020,
   "added_to_cart": 14274,
-  "began_checkout": 10824,
-  "added_shipping": 10823,
-  "added_payment": 6423,
-  "purchased": 4560
+  "began_checkout": 10844,
+  "added_shipping": 10422,
+  "added_payment": 6175,
+  "purchased": 4381
  },
  "baseline_seeded": [
   {
@@ -157,11 +157,11 @@
    "segment": "CASE WHEN session_number = 1 THEN 'new' ELSE 'returning' END = 'new'",
    "step_from": "added_shipping",
    "step_to": "added_payment",
-   "seg_rate": 0.4239465570400822,
-   "rest_rate": 0.7913741223671013,
-   "seg_sessions": 5838,
-   "dollars": 122753.25569081197,
-   "dollars_per_week": 9339.921628648737
+   "seg_rate": 0.4230220955096222,
+   "rest_rate": 0.7896049896049896,
+   "seg_sessions": 5612,
+   "dollars": 115126.07292023196,
+   "dollars_per_week": 8759.59250480026
   },
   {
    "dimension": "visitor",
@@ -172,8 +172,8 @@
    "seg_rate": 0.199706780789931,
    "rest_rate": 0.2512766581387588,
    "seg_sessions": 261238,
-   "dollars": 117229.1089509181,
-   "dollars_per_week": 8919.606115830726
+   "dollars": 111016.55387262773,
+   "dollars_per_week": 8446.911707699936
   },
   {
    "dimension": "visitor",
@@ -184,8 +184,8 @@
    "seg_rate": 0.15959057714055702,
    "rest_rate": 0.23876212322427462,
    "seg_sessions": 52171,
-   "dollars": 82219.90216613494,
-   "dollars_per_week": 6255.862121336354
+   "dollars": 77275.44694033415,
+   "dollars_per_week": 5879.653571547164
   },
   {
    "dimension": "landing_page",
@@ -193,11 +193,11 @@
    "segment": "landing_page = '/'",
    "step_from": "added_shipping",
    "step_to": "added_payment",
-   "seg_rate": 0.5310936383130808,
-   "rest_rate": 0.7066353187042842,
-   "seg_sessions": 6995,
-   "dollars": 67143.50129613251,
-   "dollars_per_week": 5108.74466383617
+   "seg_rate": 0.5296213808463252,
+   "rest_rate": 0.7065364795226471,
+   "seg_sessions": 6735,
+   "dollars": 63711.31146887338,
+   "dollars_per_week": 4847.599785675148
   },
   {
    "dimension": "month",
@@ -208,8 +208,8 @@
    "seg_rate": 0.07985816696215216,
    "rest_rate": 0.238614559266946,
    "seg_sessions": 25946,
-   "dollars": 50511.154782469406,
-   "dollars_per_week": 3843.2400377965855
+   "dollars": 48107.98446908652,
+   "dollars_per_week": 3660.3901226478874
   },
   {
    "dimension": "visitor",
@@ -217,11 +217,11 @@
    "segment": "CASE WHEN session_number = 1 THEN 'new' ELSE 'returning' END = 'new'",
    "step_from": "added_to_cart",
    "step_to": "began_checkout",
-   "seg_rate": 0.36581853096495437,
-   "rest_rate": 0.4427802086839448,
+   "seg_rate": 0.36737878060489676,
+   "rest_rate": 0.44395826321104004,
    "seg_sessions": 8332,
-   "dollars": 29049.310838709214,
-   "dollars_per_week": 2210.2736507713535
+   "dollars": 27174.874829945365,
+   "dollars_per_week": 2067.653519669756
   },
   {
    "dimension": "month",
@@ -229,11 +229,11 @@
    "segment": "strftime(session_date, '%Y-%m') = '2020-11'",
    "step_from": "added_shipping",
    "step_to": "added_payment",
-   "seg_rate": 0.5191629955947137,
-   "rest_rate": 0.6466656056024193,
-   "seg_sessions": 4540,
-   "dollars": 28204.701766170685,
-   "dollars_per_week": 2146.009916991248
+   "seg_rate": 0.5183066361556065,
+   "rest_rate": 0.6455717118307998,
+   "seg_sessions": 4370,
+   "dollars": 26629.23263691811,
+   "dollars_per_week": 2026.137265852465
   },
   {
    "dimension": "landing_page",
@@ -244,8 +244,8 @@
    "seg_rate": 0.08979685468865496,
    "rest_rate": 0.2484496518933605,
    "seg_sessions": 39233,
-   "dollars": 27282.868240826905,
-   "dollars_per_week": 2075.870409628134
+   "dollars": 25957.51049536256,
+   "dollars_per_week": 1975.0279724732384
   },
   {
    "dimension": "month",
@@ -256,20 +256,20 @@
    "seg_rate": 0.19516460123165819,
    "rest_rate": 0.22302607630960655,
    "seg_sessions": 118377,
-   "dollars": 17035.333588289963,
-   "dollars_per_week": 1296.1666860655407
+   "dollars": 16189.032539429543,
+   "dollars_per_week": 1231.7742149565956
   },
   {
-   "dimension": "landing_page",
-   "value": "/",
-   "segment": "landing_page = '/'",
-   "step_from": "session",
-   "step_to": "viewed_item",
-   "seg_rate": 0.214801550215344,
-   "rest_rate": 0.24249468650371944,
-   "seg_sessions": 153011,
-   "dollars": 13458.426629352425,
-   "dollars_per_week": 1024.0107217985542
+   "dimension": "country",
+   "value": "Canada",
+   "segment": "country = 'Canada'",
+   "step_from": "began_checkout",
+   "step_to": "added_shipping",
+   "seg_rate": 0.5064478311840562,
+   "rest_rate": 0.999799819837854,
+   "seg_sessions": 853,
+   "dollars": 13052.1517685737,
+   "dollars_per_week": 993.0985041306077
   }
  ],
  "baseline_seeded_hits": [
@@ -281,12 +281,12 @@
   {
    "seed": "S2",
    "hit_in_top3": false,
-   "hit_in_top10": false
+   "hit_in_top10": true
   },
   {
    "seed": "S3",
-   "hit_in_top3": true,
-   "hit_in_top10": true
+   "hit_in_top3": false,
+   "hit_in_top10": false
   }
  ]
 }
