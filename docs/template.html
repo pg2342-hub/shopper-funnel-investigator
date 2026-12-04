@@ -1,0 +1,251 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Shopper funnel investigator</title>
+<meta name="description" content="An agent that finds where shoppers drop off in real GA4 session data, sizes each leak in code, and writes the test to run next.">
+<style>
+/* Shared demo layout, copied from the approved pilots. Keep it; add page-specific rules below it. */
+
+.head{padding:8px 0 0}
+.head h1{margin:40px 0 14px}
+.head .lead{max-width:38em}
+/* verdict: the same 25 cases under the same gate, one square per case */
+.verdict{margin:36px 0 0;border:1px solid var(--rule);border-radius:16px;background:#f7f7f5;overflow:hidden}
+.vhead{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:8px 24px;padding:18px 24px;border-bottom:1px solid var(--rule)}
+.vhead h2{all:unset;font:300 22px/1.2 var(--serif)}
+.vhead p{margin:0;color:var(--ink-2);font-size:15px}
+.vhead p b{color:var(--ink)}
+.vrow,.arow{display:grid;grid-template-columns:minmax(0,15em) minmax(0,1fr) 7.5em 5.5em;align-items:center;gap:20px;padding:22px 24px}
+.vrow+.vrow{border-top:1px solid var(--rule-soft)}
+.vwho b,.awho b{display:block;font:300 20px/1.2 var(--serif)}
+.vwho span,.awho span{display:block;color:var(--ink-2);font-size:14px;line-height:1.4;margin-top:4px}
+.strip{display:grid;grid-template-columns:repeat(25,minmax(0,1fr));gap:4px}
+.cell{display:block;aspect-ratio:1;border-radius:4px;border:1.5px solid transparent;transition:transform .2s var(--ease),box-shadow .2s}
+.cell.pass{background:var(--green)}
+.cell.fail{background:var(--paper);border-color:var(--ink)}
+.cell.crit{background:var(--ink)}
+.cell:hover,.cell:focus-visible,.cell.lit{transform:translateY(-3px);box-shadow:0 6px 12px -6px rgb(27 26 23/.5)}
+.vscore b{font:300 44px/1 var(--serif)}
+.vscore span{display:block;color:var(--ink-2);font-size:13px;line-height:1.35;margin-top:4px}
+.gate{justify-self:end;display:inline-flex;align-items:center;justify-content:center;min-height:32px;padding:0 14px;border-radius:999px;font:500 13px/1 var(--mono);letter-spacing:.06em}
+.gate.go{background:var(--green-wash);color:var(--green)}
+.gate.nogo{background:var(--ink);color:var(--paper)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 20px;padding:14px 24px;border-top:1px solid var(--rule);color:var(--ink-2);font-size:13px}
+.legend span{display:inline-flex;align-items:center;gap:8px}
+.legend i{width:12px;height:12px;border-radius:3px;border:1.5px solid transparent}
+.legend .pass{background:var(--green)}.legend .fail{border-color:var(--ink)}.legend .crit{background:var(--ink)}
+/* page body: content and a side column */
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 270px;gap:56px;align-items:start;margin-top:8px}
+.side{position:sticky;top:24px;margin-top:64px;display:grid;gap:22px;font-size:14px;color:var(--ink-2)}
+.side h3{margin:0 0 6px;font:500 13px/1.3 var(--sans);color:var(--ink)}
+.side p{margin:0}
+.side nav a{display:block;padding:5px 0;color:var(--ink-2);text-decoration:none;border-bottom:1px solid var(--rule-soft)}
+.side nav a:hover{color:var(--ink)}
+.side pre{font-size:12px;margin:6px 0 0}
+.point{font-size:17px;max-width:40em;margin:0}
+.point b{font-weight:500}
+.seg{display:flex;width:fit-content;max-width:100%;flex-wrap:wrap;gap:2px;padding:3px;border:1px solid var(--rule);border-radius:999px;margin:0 0 16px;background:#f7f7f5}
+.seg button{min-height:34px;padding:0 14px;border:0;border-radius:999px;background:transparent;color:var(--ink-2);font:500 14px/1 var(--sans);cursor:pointer}
+.seg button span{font-weight:400;opacity:.8}
+.seg button[aria-checked=true]{background:var(--ink);color:var(--paper)}
+.n{font-family:var(--mono);font-size:13px}
+.tag{font:400 12px/1 var(--mono);border:1px solid var(--rule);border-radius:999px;padding:4px 8px;white-space:nowrap}
+.tx{max-width:340px}.ch{font-size:13px;color:var(--ink-2);margin-top:4px}
+.v{white-space:nowrap;font-weight:500}
+.v.ok{color:var(--green)}
+.v.bad{white-space:normal;color:var(--ink)}
+.v.bad.crit::before{content:"";display:inline-block;width:8px;height:8px;border-radius:2px;background:var(--ink);margin-right:6px;vertical-align:1px}
+.why{font-weight:400;font-size:13px;color:var(--ink-2);margin-top:4px;max-width:240px}
+#cases tr.lit td{background:var(--green-wash)}
+#cases tr{scroll-margin-top:24px}
+.abl{border:1px solid var(--rule);border-radius:16px;background:#f7f7f5;overflow:hidden}
+.arow{grid-template-columns:minmax(0,13em) minmax(0,1fr) 6.5em}
+.arow+.arow{border-top:1px solid var(--rule-soft)}
+.ascore{font:400 15px/1 var(--sans);color:var(--ink-2)}
+.ascore b{font:300 30px/1 var(--serif);color:var(--ink)}
+.ascore span{display:block;font-size:13px;margin-top:4px}
+.note{color:var(--ink-2);font-size:15px;max-width:44em;margin-top:14px}
+.rule{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.rule div{border:1px solid var(--rule);border-radius:16px;padding:20px 22px;background:#f7f7f5}
+.rule div:last-child{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.rule h3{margin:0 0 6px;font:300 22px/1.2 var(--serif)}
+.rule p{margin:0 0 10px;font-size:15px;opacity:.85}
+.rule ul{margin:0;font-size:15px}
+.rule div:last-child li::marker{color:rgb(244 242 236/.6)}
+.sev{font:500 12px/1 var(--mono);padding:4px 8px;border-radius:999px;border:1px solid var(--rule)}
+.sev-critical{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.sev-low{color:var(--ink-2)}
+@media (max-width:1000px){
+ .layout{grid-template-columns:minmax(0,1fr);gap:0}
+ .side{position:static;margin-top:48px;order:2}
+ .vrow{grid-template-columns:minmax(0,1fr) auto;gap:14px 16px}
+ .vrow .strip{grid-column:1/-1;grid-row:2}
+ .vscore{grid-row:3}.vrow .gate{grid-row:3}
+ .arow{grid-template-columns:minmax(0,1fr) auto;gap:12px 16px}
+ .arow .strip{grid-column:1/-1;grid-row:2}
+ .ascore{grid-column:2;grid-row:1}
+ .rule{grid-template-columns:1fr}
+}
+@media (max-width:640px){.vrow,.arow{padding:18px}.vhead{padding:16px 18px}.strip{gap:3px}.tx{max-width:none}}
+@media (prefers-reduced-motion:reduce){.cell{transition:none}}
+
+
+/* ---- page-specific ---- */
+.qbar{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between;padding:16px 24px;border-bottom:1px solid var(--rule)}
+.qbar .seg{margin:0}
+.qtext{padding:18px 24px 0;margin:0;font:300 21px/1.35 var(--serif);max-width:44em}
+.sumbar{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:1px;background:var(--rule);border-top:1px solid var(--rule);border-bottom:1px solid var(--rule);margin-top:18px}
+.sumbar div{background:#f7f7f5;padding:14px 18px}
+.sumbar b{display:block;font:300 30px/1.1 var(--serif);font-variant-numeric:tabular-nums}
+.sumbar span{font-size:13px;color:var(--ink-2)}
+.answer{padding:18px 24px;margin:0;font-size:16px;line-height:1.55;border-bottom:1px solid var(--rule);max-width:none}
+.answer::before{content:"Answer for the ecommerce lead";display:block;font:500 12px/1 var(--mono);color:var(--ink-2);margin-bottom:8px}
+.board{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px;padding:18px 24px}
+.tile{all:unset;box-sizing:border-box;cursor:pointer;display:flex;flex-direction:column;gap:8px;padding:14px 16px;border:1px solid var(--rule);border-radius:12px;background:var(--paper);min-height:120px}
+.tile:hover,.tile:focus-visible{border-color:var(--ink)}
+.board .tile[aria-pressed=true],.board .tile[aria-pressed=true]:hover{background:var(--paper);color:var(--ink);border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.board .tile.issue[aria-pressed=true]{background:repeating-linear-gradient(135deg,var(--paper) 0 8px,#f7f7f5 8px 16px)}
+.tile .k{font:500 11px/1 var(--mono);color:var(--ink-2);letter-spacing:.04em}
+.tile.issue .k{color:var(--ink)}
+.tile b{font:400 16px/1.3 var(--sans)}
+.tile .m{margin-top:auto;display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:13px;color:var(--ink-2)}
+.tile .m strong{font:300 22px/1 var(--serif);color:var(--green-deep);font-variant-numeric:tabular-nums}
+.tile.issue{background:repeating-linear-gradient(135deg,var(--paper) 0 8px,#f7f7f5 8px 16px)}
+.detail{padding:4px 24px 24px;border-top:1px solid var(--rule)}
+.detail h3{font:300 24px/1.25 var(--serif);margin:18px 0 6px}
+.detail .sub{color:var(--ink-2);font-size:14px;margin:0 0 14px}
+.dgrid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:24px;align-items:start}
+.dgrid h4{margin:14px 0 4px;font:500 13px/1.3 var(--sans)}
+.dgrid p{margin:0 0 8px;font-size:15px}
+.evi{width:100%;border-collapse:collapse;font-size:14px}
+.evi td{border-top:1px solid var(--rule-soft);padding:7px 6px;vertical-align:top}
+.evi td.n{white-space:nowrap}
+.ok{color:var(--green);font:500 12px/1 var(--mono);white-space:nowrap}
+details.sql summary{cursor:pointer;font:400 12px/1.6 var(--mono);color:var(--ink-2)}
+details.sql pre{white-space:pre-wrap;font-size:12px;margin:6px 0 0;max-height:220px;overflow:auto}
+.exp{border:1px solid var(--rule);border-radius:12px;padding:12px 14px;background:var(--paper)}
+.exp dl{margin:0;display:grid;grid-template-columns:7.5em 1fr;gap:6px 10px;font-size:14px}
+.exp dt{color:var(--ink-2)}.exp dd{margin:0}
+svg text{font-family:var(--sans);font-variant-numeric:tabular-nums}
+.fun{width:100%;height:auto;display:block}
+.runs{display:flex;gap:6px;align-items:center;font-size:13px;color:var(--ink-2)}
+.runs .seg{margin:0}
+.t{width:100%;border-collapse:collapse;font-size:14px}
+.t th{text-align:left;font:500 12px/1.3 var(--mono);color:var(--ink-2);padding:8px 6px;border-bottom:1px solid var(--rule)}
+.t td{padding:9px 6px;border-bottom:1px solid var(--rule-soft);vertical-align:top}
+.dot{display:inline-block;width:14px;height:14px;border-radius:3px;border:1.5px solid var(--ink);vertical-align:-2px;margin-right:3px}
+.dot.hit{background:var(--green);border-color:var(--green)}
+.scroll{overflow-x:auto}
+@media (max-width:1000px){.dgrid{grid-template-columns:1fr}.sumbar{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:640px){.board,.qbar,.answer,.detail,.qtext{padding-left:18px;padding-right:18px}}
+</style></head><body><main>
+
+<div class="head">
+<h1>Shopper funnel investigator</h1>
+<p class="lead">An agent that answers an ecommerce team's weekly question from their own session data. Claude explores with SQL and names the shoppers who fall off a funnel step more than everyone else, why that might be, and what to test. Code re-runs every number it cites and sizes every leak itself before anything reaches the readout.</p>
+</div>
+
+<section class="verdict" aria-labelledby="verdict-h">
+  <div class="vhead"><h2 id="verdict-h">The weekly readout</h2><p id="vsub"></p></div>
+  <div class="qbar">
+    <div class="seg" role="radiogroup" aria-label="Question" id="qseg"></div>
+    <div class="runs"><span>Run</span><div class="seg" role="radiogroup" aria-label="Run" id="rseg"></div></div>
+  </div>
+  <p class="qtext" id="qtext"></p>
+  <div class="sumbar" id="sumbar"></div>
+  <p class="answer" id="answer"></p>
+  <div class="board" id="board" role="group" aria-label="Findings and data issues"></div>
+  <div class="detail" id="detail"></div>
+  <div class="legend"><span><i class="pass"></i>Leak: passed every check, sized by code</span><span><i class="fail"></i>Data issue: looks like broken tracking or a broken page</span><span>Select a tile to see the numbers behind it.</span></div>
+</section>
+
+<div class="layout">
+<div class="content">
+  <h2 id="rule-h">How a finding gets into the readout</h2>
+  <div class="rule">
+    <div><h3>Claude</h3><p>Decides what to look at.</p><ul><li>Writes read-only SQL over sessions and items</li><li>Splits the funnel by device, source, landing page, visitor type, week, country</li><li>Files a leak or a data issue, with a cause stated as a hypothesis and one experiment</li></ul></div>
+    <div><h3>Code</h3><p>Decides what counts.</p><ul><li>Re-runs the query behind every cited number; a number not in its result is rejected</li><li>Sizes the leak itself: extra shoppers at the rest of the store's step rate, times what shoppers at the next step spent</li><li id="barline"></li></ul></div>
+  </div>
+  <p class="note" id="rejnote"></p>
+
+  <h2 id="runs-h">Across three runs</h2>
+  <p class="point">The same question, asked three times. Leaks that show up every time are the ones to bring to the call.</p>
+  <div class="scroll"><table class="t" id="runtab"></table></div>
+
+  <h2 id="seed-h">Seeded check</h2>
+  <p class="point">To check that the agent finds breaks it has never seen, a copy of the data gets three planted breaks: some shoppers in a known segment are made to stop at a step they really passed. The agent gets an open audit question on that copy.</p>
+  <div class="scroll"><table class="t" id="seedtab"></table></div>
+  <p class="note" id="seednote"></p>
+
+  <h2 id="base-h">What a funnel dashboard shows</h2>
+  <p class="point">The baseline is every one-column split a dashboard offers (device, source, browser, operating system, new or returning, landing page, country, month), ranked by the same dollar sizing and the same bars. It cannot combine columns, and it cannot tell broken tracking from shoppers leaving.</p>
+  <div class="scroll"><table class="t" id="basetab"></table></div>
+</div>
+
+<aside class="side" aria-label="About this build">
+  <nav aria-label="On this page"><a href="#verdict-h">The weekly readout</a><a href="#rule-h">How a finding gets in</a><a href="#runs-h">Across three runs</a><a href="#seed-h">Seeded check</a><a href="#base-h">Dashboard baseline</a></nav>
+  <div><h3>Data</h3><p>Google's public GA4 ecommerce sample in BigQuery: real sessions on the Google Merchandise Store, Nov 1 2020 to Jan 31 2021, obfuscated by Google before release. <span id="nsess"></span> The seeded check runs on a copy with three planted breaks, listed on this page. Nothing else is invented.</p></div>
+  <div><h3>Cost</h3><p id="costnote"></p></div>
+  <div><h3>Run it yourself</h3><p>Python 3.12. Tests and replays need no keys.</p><pre>pip install -r requirements.txt
+pytest -q
+python scripts/record.py --replay</pre></div>
+  <div><a class="pill" href="https://github.com/pg2342-hub/shopper-funnel-investigator">Code on GitHub</a></div>
+</aside>
+</div>
+</main>
+<script>
+const D=/*DATA*/null;
+const $=id=>document.getElementById(id);
+const fmt=n=>Math.round(n).toLocaleString('en-US');
+const usd=n=>'$'+fmt(n);
+const pct=x=>(x*100).toFixed(1)+'%';
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const SHORT={Q1:'Readout',Q2:'After Christmas',Q3:'Traffic sources',Q4:'Mobile checkout',Q5:'New shoppers',SEEDED:'Seeded check'};
+let qi=0,ri=0,sel=0;
+function seg(el,items,cur,on){el.innerHTML=items.map((t,i)=>`<button type="button" role="radio" aria-checked="${i===cur}">${t}</button>`).join('');
+ [...el.children].forEach((b,i)=>b.onclick=()=>on(i));}
+function funnelSVG(f){
+ const W=560,rowH=26,pad=150,n=D.steps.length,H=n*rowH+8,max=D.funnel[0];
+ const i0=D.steps.indexOf(f.step_from),i1=D.steps.indexOf(f.step_to);
+ let s=`<svg class="fun" viewBox="0 0 ${W} ${H+92}" role="img" aria-label="Store funnel with the leak's step highlighted">`;
+ D.steps.forEach((st,i)=>{const w=Math.max(2,(W-pad-70)*D.funnel[i]/max),y=4+i*rowH,hi=i===i0||i===i1;
+  s+=`<text x="${pad-10}" y="${y+16}" text-anchor="end" font-size="12" fill="${hi?'var(--ink)':'var(--ink-2)'}">${D.step_labels[st]}</text>`+
+  `<rect x="${pad}" y="${y+4}" width="${w}" height="16" rx="3" fill="${hi?'var(--green)':'#d9d8d3'}"/>`+
+  `<text x="${pad+w+6}" y="${y+16}" font-size="12" fill="var(--ink-2)">${fmt(D.funnel[i])}</text>`;});
+ const y=H+14,bw=W-pad-70;
+ s+=`<text x="0" y="${y}" font-size="12" fill="var(--ink)">${esc(D.step_labels[f.step_from])} to ${esc(D.step_labels[f.step_to]).toLowerCase()}</text>`;
+ [['This segment',f.seg_rate,'var(--ink)'],['Rest of store',f.rest_rate,'var(--green)']].forEach(([l,r,c],k)=>{const yy=y+14+k*26;
+  s+=`<text x="${pad-10}" y="${yy+13}" text-anchor="end" font-size="12" fill="var(--ink-2)">${l}</text><rect x="${pad}" y="${yy}" width="${bw}" height="16" rx="3" fill="#ecebe7"/><rect x="${pad}" y="${yy}" width="${Math.max(2,bw*r)}" height="16" rx="3" fill="${c}"/><text x="${pad+Math.max(2,bw*r)+6}" y="${yy+13}" font-size="12" fill="var(--ink)">${pct(r)}</text>`;});
+ return s+'</svg><p class="note" style="margin-top:4px">Store funnel, all sessions, bars to scale. Below it, the step rate for this segment and for everyone else.</p>';}
+function evTable(ev){return `<table class="evi">${ev.map(e=>`<tr><td>${esc(e.claim)}</td><td class="n">${esc(e.value)}</td><td><span class="ok">${esc(e.qid)} matched</span><details class="sql"><summary>SQL</summary><pre>${esc(e.sql)}</pre></details></td></tr>`).join('')}</table>`;}
+function showDetail(R){const items=[...R.findings.map(f=>({f})),...R.issues.map(i=>({i}))];const it=items[sel];const el=$('detail');
+ if(!it){el.innerHTML='<p class="sub" style="margin-top:16px">No leaks or data issues filed for this question in this run.</p>';return;}
+ if(it.f){const f=it.f;el.innerHTML=`<h3>${esc(f.title)}</h3><p class="sub">${esc(f.segment_label)}. ${fmt(f.seg_sessions)} sessions reached ${esc(D.step_labels[f.step_from]).toLowerCase()}; ${pct(f.seg_rate)} went on, against ${pct(f.rest_rate)} for the rest of the store. At the store's rate about ${fmt(f.extra)} more would have reached ${esc(D.step_labels[f.step_to]).toLowerCase()}: <b>${usd(f.dollars)}</b> over the 13 weeks, ${usd(f.per_week)} a week (code's sizing, p ${f.p<0.0001?'< 0.0001':'= '+f.p.toFixed(4)}).</p>
+  <div class="dgrid"><div>${funnelSVG(f)}</div><div><h4>Numbers Claude cited, each re-run</h4>${evTable(f.evidence)}
+  <h4>Why it might be happening</h4><p>${esc(f.why)}</p><h4>Fix to try</h4><p>${esc(f.fix)}</p>
+  <div class="exp"><dl><dt>Test</dt><dd>${esc(f.experiment.change)}</dd><dt>Audience</dt><dd>${esc(f.experiment.audience)}</dd><dt>Primary metric</dt><dd>${esc(f.experiment.primary_metric)}</dd><dt>Guardrail</dt><dd>${esc(f.experiment.guardrail)}</dd></dl></div></div></div>`;}
+ else{const i=it.i;el.innerHTML=`<h3>${esc(i.title)}</h3><p class="sub">Flagged as a data issue: it looks like tracking or a page is broken, so it is not sized as a leak.</p><div class="dgrid"><div><h4>Numbers Claude cited, each re-run</h4>${evTable(i.evidence)}</div><div><h4>What to check</h4><p>${esc(i.what_to_check)}</p><h4>What it could distort</h4><p>${esc(i.affects)}</p></div></div>`;}}
+function render(){const Q=D.questions[qi];ri=Math.min(ri,Q.runs.length-1);const R=Q.runs[ri];
+ seg($('qseg'),D.questions.map(q=>SHORT[q.id]||q.id),qi,i=>{qi=i;sel=0;render();});
+ seg($('rseg'),Q.runs.map(r=>String(r.run)),ri,i=>{ri=i;sel=0;render();});
+ $('qtext').textContent='"'+Q.text+'"';
+ const wk=R.findings.reduce((a,f)=>a+f.per_week,0),nev=[...R.findings,...R.issues].reduce((a,x)=>a+x.evidence.length,0);
+ $('sumbar').innerHTML=[[R.findings.length,'leaks passed the checks'],[usd(wk),'a week at stake, sized by code'],[R.issues.length,'data issues flagged'],[nev,'cited numbers, all re-run and matched'],[usd(R.usage.cost_usd).replace('$0','$0')+'.'+String(Math.round(R.usage.cost_usd*100)%100).padStart(2,'0'),`${R.queries} queries, ${Math.round(R.usage.latency_s)} s`]].map(([b,s])=>`<div><b>${b}</b><span>${s}</span></div>`).join('');
+ $('sumbar').lastChild.querySelector('b').textContent='$'+R.usage.cost_usd.toFixed(2);
+ $('answer').textContent=R.answer||'';
+ const tiles=[...R.findings.map((f,k)=>`<button class="tile" aria-pressed="${k===sel}"><span class="k">LEAK ${k+1}</span><b>${esc(f.title)}</b><span class="m"><span>${pct(f.seg_rate)} vs ${pct(f.rest_rate)}</span><strong>${usd(f.per_week)}/wk</strong></span></button>`),
+  ...R.issues.map((x,k)=>`<button class="tile issue" aria-pressed="${R.findings.length+k===sel}"><span class="k">DATA ISSUE</span><b>${esc(x.title)}</b></button>`)];
+ $('board').innerHTML=tiles.join('');[...$('board').children].forEach((b,k)=>b.onclick=()=>{sel=k;render();});
+ showDetail(R);
+ $('vsub').innerHTML=Q.id==='SEEDED'?'Planted breaks found: <b>'+R.seeded.filter(s=>s.hit).length+' of '+R.seeded.length+'</b>':`Question ${Q.id.slice(1)} of 5, run ${R.run} of ${Q.runs.length}`;}
+function tables(){
+ $('runtab').innerHTML='<thead><tr><th>Question</th>'+[1,2,3].map(n=>`<th>Run ${n}</th>`).join('')+'</tr></thead><tbody>'+D.questions.filter(q=>q.id!=='SEEDED').map(q=>`<tr><td>${esc(SHORT[q.id])}</td>${[0,1,2].map(k=>{const r=q.runs[k];return '<td>'+(r?r.findings.map(f=>`${esc(f.title)} <span class="n">${usd(f.per_week)}/wk</span>`).join('<br>')+(r.issues.length?`<br><span class="n">+${r.issues.length} data issue${r.issues.length>1?'s':''}</span>`:''):'')+'</td>';}).join('')}</tr>`).join('')+'</tbody>';
+ const S=D.questions.find(q=>q.id==='SEEDED');
+ $('seedtab').innerHTML='<thead><tr><th>Planted break</th><th>Sessions broken</th><th>Agent, 3 runs</th><th>Dashboard top 3</th><th>Dashboard top 10</th></tr></thead><tbody>'+D.seeds.map((s,k)=>`<tr><td>${esc(s.label)}<div class="ch">${esc(D.step_labels[s.step_from])} to ${esc(D.step_labels[s.step_to]).toLowerCase()}, ${Math.round(s.share*100)}% of that segment's shoppers stopped</div></td><td class="n">${fmt(s.broken)}</td><td>${S?S.runs.map(r=>`<span class="dot ${r.seeded[k].hit?'hit':''}" title="run ${r.run}"></span>`).join(''):''}</td><td>${D.baseline_seeded_hits[k].hit_in_top3?'Found':'Missed'}</td><td>${D.baseline_seeded_hits[k].hit_in_top10?'Found':'Missed'}</td></tr>`).join('')+'</tbody>';
+ if(S){const h=S.runs.map(r=>r.seeded.filter(s=>s.hit).length);$('seednote').textContent=`Agent: ${h.join(', ')} of 3 planted breaks found in runs 1 to ${h.length}. A break counts as found when a filed leak names the broken step and its segment covers at least half the planted segment while being at least 3 times more concentrated on it than the store overall. Filled square: found in that run.`;}
+ $('basetab').innerHTML='<thead><tr><th>Dashboard top 3 on the real data</th><th>Step</th><th>Rate vs rest</th><th>A week</th></tr></thead><tbody>'+D.baseline_real.map(b=>`<tr><td>${esc(b.dimension.replace('_',' '))} = ${esc(b.value)}</td><td>${esc(D.step_labels[b.step_from])} to ${esc(D.step_labels[b.step_to]).toLowerCase()}</td><td class="n">${pct(b.seg_rate)} vs ${pct(b.rest_rate)}</td><td class="n">${usd(b.dollars_per_week)}</td></tr>`).join('')+'</tbody>';
+ const rj=D.questions.reduce((a,q)=>a+q.runs.reduce((b,r)=>b+r.rejected.length,0),0);
+ $('rejnote').textContent=`Across all ${D.totals.runs} runs the checks sent back ${rj} filings; Claude fixed or dropped each one.`;
+ $('barline').textContent=`Rejects a gap that is noise (p of ${D.bars.min_p} or more) or worth under $${D.bars.min_weekly} a week`;
+ $('nsess').textContent=fmt(D.totals.sessions)+' sessions.';
+ $('costnote').textContent=`${D.totals.runs} recorded runs on ${D.totals.model}, $${D.totals.cost_usd.toFixed(2)} in total, median $${D.totals.median_cost.toFixed(2)} and ${D.totals.median_latency_s} seconds per question. The system prompt and data layout are cached across turns.`;}
+render();tables();
+</script></body></html>

@@ -1,0 +1,42 @@
+{
+ "totals": {
+  "runs": 1,
+  "cost_usd": 0.54,
+  "median_cost": 0.54,
+  "median_latency_s": 160,
+  "model": "claude-opus-5-5",
+  "sessions": 360129
+ },
+ "questions": [
+  {
+   "id": "Q1",
+   "runs": [
+    {
+     "run": 1,
+     "findings": [
+      [
+       "First-time visitors stall between shipping and payment",
+       9194
+      ],
+      [
+       "New visitors landing on Apparel pages in Dec-Jan rarely open a product",
+       1315
+      ],
+      [
+       "New shoppers landing on Apparel and YouTube pages abandon cart before checkout",
+       814
+      ]
+     ],
+     "issues": [
+      "Purchase revenue stops recording from about Jan 26 (purchases with $0 revenue)",
+      "add_to_cart event barely fires before Nov 25 (essentially zero Nov 1-15 and Nov 20-24)",
+      "Dino landing pages: shoppers view items but almost nobody can add to cart"
+     ],
+     "rejected": 2,
+     "cost": 0.5351,
+     "seeded": null
+    }
+   ]
+  }
+ ]
+}
