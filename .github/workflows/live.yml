@@ -1,0 +1,31 @@
+name: live
+on:
+  workflow_dispatch:
+    inputs:
+      only: {description: "question ids, space separated (blank = all)", default: ""}
+      runs: {description: "runs per question", default: "3"}
+permissions:
+  contents: write
+jobs:
+  record:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: pip install -r requirements.txt
+      - run: |
+          if [ -n "$ONLY" ]; then python scripts/record.py --runs "$RUNS" --only $ONLY; else python scripts/record.py --runs "$RUNS"; fi
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          ONLY: ${{ inputs.only }}
+          RUNS: ${{ inputs.runs }}
+      - name: commit runs
+        if: always()
+        run: |
+          git config user.name "Pranav Gudise"
+          git config user.email "273664482+pg2342-hub@users.noreply.github.com"
+          git add runs
+          git commit -m "Record live investigations" || echo "no change"
+          git pull --rebase && git push
