@@ -1,9 +1,9 @@
 {
  "totals": {
-  "runs": 1,
-  "cost_usd": 0.54,
-  "median_cost": 0.54,
-  "median_latency_s": 160,
+  "runs": 6,
+  "cost_usd": 1.94,
+  "median_cost": 0.18,
+  "median_latency_s": 67,
   "model": "claude-opus-5-5",
   "sessions": 360129
  },
@@ -35,6 +35,146 @@
      "rejected": 2,
      "cost": 0.5351,
      "seeded": null
+    }
+   ]
+  },
+  {
+   "id": "Q2",
+   "runs": [
+    {
+     "run": 1,
+     "findings": [],
+     "issues": [
+      "Dino Game Tee landing page: shoppers view the item but almost nobody can add it to cart since Jan 18",
+      "add_to_cart was not tracked before Nov 16"
+     ],
+     "rejected": 0,
+     "cost": 0.1568,
+     "seeded": null
+    }
+   ]
+  },
+  {
+   "id": "Q3",
+   "runs": [
+    {
+     "run": 1,
+     "findings": [
+      [
+       "Shoppers landing on the Apparel category page stopped clicking into products from late November",
+       2206
+      ]
+     ],
+     "issues": [
+      "~26k sessions with no landing page and zero page views",
+      "Google Dino Game Tee product page: view_item mostly not firing and add-to-cart near zero"
+     ],
+     "rejected": 0,
+     "cost": 0.1764,
+     "seeded": null
+    }
+   ]
+  },
+  {
+   "id": "Q4",
+   "runs": [
+    {
+     "run": 1,
+     "findings": [],
+     "issues": [
+      "add_to_cart event missing before Nov 25 2020 (all devices)",
+      "Dino Game Tee landing page: shoppers view items but almost none add to cart (all devices)"
+     ],
+     "rejected": 0,
+     "cost": 0.1772,
+     "seeded": null
+    }
+   ]
+  },
+  {
+   "id": "Q5",
+   "runs": [
+    {
+     "run": 1,
+     "findings": [
+      [
+       "First-time shoppers stall between shipping and payment",
+       9842
+      ]
+     ],
+     "issues": [],
+     "rejected": 1,
+     "cost": 0.1179,
+     "seeded": null
+    }
+   ]
+  },
+  {
+   "id": "SEEDED",
+   "runs": [
+    {
+     "run": 1,
+     "findings": [
+      [
+       "First-time visitors abandon at payment far more than returning shoppers",
+       8760
+      ],
+      [
+       "Apparel category landing page: few visitors open a product",
+       1986
+      ],
+      [
+       "First-time visitors leave carts without starting checkout",
+       1791
+      ],
+      [
+       "Canadian shoppers drop at the shipping step",
+       993
+      ],
+      [
+       "iPhone Safari shoppers stalled at payment through December",
+       616
+      ],
+      [
+       "YouTube brand landing page: carts rarely go to checkout",
+       329
+      ],
+      [
+       "Desktop Edge and Firefox shoppers fail more often after entering payment",
+       101
+      ]
+     ],
+     "issues": [
+      "Revenue stops being recorded from Jan 26 while purchases continue",
+      "Google Dino Game Tee landing page: shoppers see the item but almost nobody can add it",
+      "26k sessions with no landing page and zero pageviews",
+      "add_to_cart event missing Nov 1\u201316 and Nov 19\u201324 while checkouts kept firing"
+     ],
+     "rejected": 1,
+     "cost": 0.7751,
+     "seeded": [
+      {
+       "seed": "S1",
+       "label": "iPhone Safari shoppers stall at payment in December",
+       "hit": true,
+       "recall": 0.963,
+       "lift": 26.1,
+       "title": "iPhone Safari shoppers stalled at payment through December"
+      },
+      {
+       "seed": "S2",
+       "label": "Shoppers in Canada get stuck on the shipping step",
+       "hit": true,
+       "recall": 1.0,
+       "lift": 13.4,
+       "title": "Canadian shoppers drop at the shipping step"
+      },
+      {
+       "seed": "S3",
+       "label": "Shoppers landing on the Apparel pages stop adding to cart",
+       "hit": false
+      }
+     ]
     }
    ]
   }
