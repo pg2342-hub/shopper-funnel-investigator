@@ -1,0 +1,292 @@
+{
+ "seeds": {
+  "S1": {
+   "sessions_broken": 199
+  },
+  "S2": {
+   "sessions_broken": 21
+  },
+  "S3": {
+   "sessions_broken": 914
+  }
+ },
+ "funnel_real": {
+  "session": 360129,
+  "viewed_item": 77020,
+  "added_to_cart": 15188,
+  "began_checkout": 11106,
+  "added_shipping": 11105,
+  "added_payment": 6815,
+  "purchased": 4848
+ },
+ "baseline_real": [
+  {
+   "dimension": "visitor",
+   "value": "new",
+   "segment": "CASE WHEN session_number = 1 THEN 'new' ELSE 'returning' END = 'new'",
+   "step_from": "added_shipping",
+   "step_to": "added_payment",
+   "seg_rate": 0.43906930030130564,
+   "rest_rate": 0.8164100565191971,
+   "seg_sessions": 5974,
+   "dollars": 129357.29820394987,
+   "dollars_per_week": 9842.403124213577
+  },
+  {
+   "dimension": "visitor",
+   "value": "new",
+   "segment": "CASE WHEN session_number = 1 THEN 'new' ELSE 'returning' END = 'new'",
+   "step_from": "session",
+   "step_to": "viewed_item",
+   "seg_rate": 0.199706780789931,
+   "rest_rate": 0.2512766581387588,
+   "seg_sessions": 261238,
+   "dollars": 124952.65024119864,
+   "dollars_per_week": 9507.266866178157
+  },
+  {
+   "dimension": "visitor",
+   "value": "new",
+   "segment": "CASE WHEN session_number = 1 THEN 'new' ELSE 'returning' END = 'new'",
+   "step_from": "viewed_item",
+   "step_to": "added_to_cart",
+   "seg_rate": 0.16957696804738265,
+   "rest_rate": 0.25457764899995977,
+   "seg_sessions": 52171,
+   "dollars": 91879.96122921833,
+   "dollars_per_week": 6990.866615266612
+  },
+  {
+   "dimension": "landing_page",
+   "value": "/",
+   "segment": "landing_page = '/'",
+   "step_from": "added_shipping",
+   "step_to": "added_payment",
+   "seg_rate": 0.5477243544014838,
+   "rest_rate": 0.725830078125,
+   "seg_sessions": 7009,
+   "dollars": 68208.35507940478,
+   "dollars_per_week": 5189.766147346016
+  },
+  {
+   "dimension": "month",
+   "value": "2020-11",
+   "segment": "strftime(session_date, '%Y-%m') = '2020-11'",
+   "step_from": "viewed_item",
+   "step_to": "added_to_cart",
+   "seg_rate": 0.08467586525861405,
+   "rest_rate": 0.25406273250577593,
+   "seg_sessions": 25946,
+   "dollars": 56607.24731808347,
+   "dollars_per_week": 4307.073165506351
+  },
+  {
+   "dimension": "month",
+   "value": "2020-11",
+   "segment": "strftime(session_date, '%Y-%m') = '2020-11'",
+   "step_from": "added_shipping",
+   "step_to": "added_payment",
+   "seg_rate": 0.5211605584642234,
+   "rest_rate": 0.6782702039564484,
+   "seg_sessions": 4584,
+   "dollars": 35468.248243503476,
+   "dollars_per_week": 2698.6710620056992
+  },
+  {
+   "dimension": "visitor",
+   "value": "new",
+   "segment": "CASE WHEN session_number = 1 THEN 'new' ELSE 'returning' END = 'new'",
+   "step_from": "added_to_cart",
+   "step_to": "began_checkout",
+   "seg_rate": 0.3596520953349147,
+   "rest_rate": 0.4383583267561168,
+   "seg_sessions": 8853,
+   "dollars": 32652.96313325061,
+   "dollars_per_week": 2484.46458622559
+  },
+  {
+   "dimension": "landing_page",
+   "value": "/Google+Redesign/Apparel",
+   "segment": "landing_page = '/Google+Redesign/Apparel'",
+   "step_from": "session",
+   "step_to": "viewed_item",
+   "seg_rate": 0.08979685468865496,
+   "rest_rate": 0.2484496518933605,
+   "seg_sessions": 39233,
+   "dollars": 28865.26557986176,
+   "dollars_per_week": 2196.270207163395
+  },
+  {
+   "dimension": "month",
+   "value": "2021-01",
+   "segment": "strftime(session_date, '%Y-%m') = '2021-01'",
+   "step_from": "session",
+   "step_to": "viewed_item",
+   "seg_rate": 0.19516460123165819,
+   "rest_rate": 0.22302607630960655,
+   "seg_sessions": 118377,
+   "dollars": 18165.9575337968,
+   "dollars_per_week": 1382.1924210497566
+  },
+  {
+   "dimension": "landing_page",
+   "value": "/",
+   "segment": "landing_page = '/'",
+   "step_from": "session",
+   "step_to": "viewed_item",
+   "seg_rate": 0.214801550215344,
+   "rest_rate": 0.24249468650371944,
+   "seg_sessions": 153011,
+   "dollars": 14830.837384927303,
+   "dollars_per_week": 1128.433279287947
+  }
+ ],
+ "funnel_seeded": {
+  "session": 360129,
+  "viewed_item": 77020,
+  "added_to_cart": 14274,
+  "began_checkout": 10824,
+  "added_shipping": 10823,
+  "added_payment": 6423,
+  "purchased": 4560
+ },
+ "baseline_seeded": [
+  {
+   "dimension": "visitor",
+   "value": "new",
+   "segment": "CASE WHEN session_number = 1 THEN 'new' ELSE 'returning' END = 'new'",
+   "step_from": "added_shipping",
+   "step_to": "added_payment",
+   "seg_rate": 0.4239465570400822,
+   "rest_rate": 0.7913741223671013,
+   "seg_sessions": 5838,
+   "dollars": 122753.25569081197,
+   "dollars_per_week": 9339.921628648737
+  },
+  {
+   "dimension": "visitor",
+   "value": "new",
+   "segment": "CASE WHEN session_number = 1 THEN 'new' ELSE 'returning' END = 'new'",
+   "step_from": "session",
+   "step_to": "viewed_item",
+   "seg_rate": 0.199706780789931,
+   "rest_rate": 0.2512766581387588,
+   "seg_sessions": 261238,
+   "dollars": 117229.1089509181,
+   "dollars_per_week": 8919.606115830726
+  },
+  {
+   "dimension": "visitor",
+   "value": "new",
+   "segment": "CASE WHEN session_number = 1 THEN 'new' ELSE 'returning' END = 'new'",
+   "step_from": "viewed_item",
+   "step_to": "added_to_cart",
+   "seg_rate": 0.15959057714055702,
+   "rest_rate": 0.23876212322427462,
+   "seg_sessions": 52171,
+   "dollars": 82219.90216613494,
+   "dollars_per_week": 6255.862121336354
+  },
+  {
+   "dimension": "landing_page",
+   "value": "/",
+   "segment": "landing_page = '/'",
+   "step_from": "added_shipping",
+   "step_to": "added_payment",
+   "seg_rate": 0.5310936383130808,
+   "rest_rate": 0.7066353187042842,
+   "seg_sessions": 6995,
+   "dollars": 67143.50129613251,
+   "dollars_per_week": 5108.74466383617
+  },
+  {
+   "dimension": "month",
+   "value": "2020-11",
+   "segment": "strftime(session_date, '%Y-%m') = '2020-11'",
+   "step_from": "viewed_item",
+   "step_to": "added_to_cart",
+   "seg_rate": 0.07985816696215216,
+   "rest_rate": 0.238614559266946,
+   "seg_sessions": 25946,
+   "dollars": 50511.154782469406,
+   "dollars_per_week": 3843.2400377965855
+  },
+  {
+   "dimension": "visitor",
+   "value": "new",
+   "segment": "CASE WHEN session_number = 1 THEN 'new' ELSE 'returning' END = 'new'",
+   "step_from": "added_to_cart",
+   "step_to": "began_checkout",
+   "seg_rate": 0.36581853096495437,
+   "rest_rate": 0.4427802086839448,
+   "seg_sessions": 8332,
+   "dollars": 29049.310838709214,
+   "dollars_per_week": 2210.2736507713535
+  },
+  {
+   "dimension": "month",
+   "value": "2020-11",
+   "segment": "strftime(session_date, '%Y-%m') = '2020-11'",
+   "step_from": "added_shipping",
+   "step_to": "added_payment",
+   "seg_rate": 0.5191629955947137,
+   "rest_rate": 0.6466656056024193,
+   "seg_sessions": 4540,
+   "dollars": 28204.701766170685,
+   "dollars_per_week": 2146.009916991248
+  },
+  {
+   "dimension": "landing_page",
+   "value": "/Google+Redesign/Apparel",
+   "segment": "landing_page = '/Google+Redesign/Apparel'",
+   "step_from": "session",
+   "step_to": "viewed_item",
+   "seg_rate": 0.08979685468865496,
+   "rest_rate": 0.2484496518933605,
+   "seg_sessions": 39233,
+   "dollars": 27282.868240826905,
+   "dollars_per_week": 2075.870409628134
+  },
+  {
+   "dimension": "month",
+   "value": "2021-01",
+   "segment": "strftime(session_date, '%Y-%m') = '2021-01'",
+   "step_from": "session",
+   "step_to": "viewed_item",
+   "seg_rate": 0.19516460123165819,
+   "rest_rate": 0.22302607630960655,
+   "seg_sessions": 118377,
+   "dollars": 17035.333588289963,
+   "dollars_per_week": 1296.1666860655407
+  },
+  {
+   "dimension": "landing_page",
+   "value": "/",
+   "segment": "landing_page = '/'",
+   "step_from": "session",
+   "step_to": "viewed_item",
+   "seg_rate": 0.214801550215344,
+   "rest_rate": 0.24249468650371944,
+   "seg_sessions": 153011,
+   "dollars": 13458.426629352425,
+   "dollars_per_week": 1024.0107217985542
+  }
+ ],
+ "baseline_seeded_hits": [
+  {
+   "seed": "S1",
+   "hit_in_top3": false,
+   "hit_in_top10": false
+  },
+  {
+   "seed": "S2",
+   "hit_in_top3": false,
+   "hit_in_top10": false
+  },
+  {
+   "seed": "S3",
+   "hit_in_top3": true,
+   "hit_in_top10": true
+  }
+ ]
+}

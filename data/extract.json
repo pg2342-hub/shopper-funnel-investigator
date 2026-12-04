@@ -1,0 +1,11 @@
+{
+ "sessions": {
+  "rows": 360129,
+  "bytes_billed": 1880096768
+ },
+ "items": {
+  "rows": 1486362,
+  "bytes_billed": 1840250880
+ },
+ "source": "bigquery-public-data.ga4_obfuscated_sample_ecommerce, events 20201101 to 20210131"
+}
