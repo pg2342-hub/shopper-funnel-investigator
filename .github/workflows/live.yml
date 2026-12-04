@@ -4,6 +4,7 @@ on:
     inputs:
       only: {description: "question ids, space separated (blank = all)", default: ""}
       runs: {description: "runs per question", default: "3"}
+      start: {description: "first run number", default: "1"}
 permissions:
   contents: write
 jobs:
@@ -16,11 +17,12 @@ jobs:
         with: {python-version: "3.12"}
       - run: pip install -r requirements.txt
       - run: |
-          if [ -n "$ONLY" ]; then python scripts/record.py --runs "$RUNS" --only $ONLY; else python scripts/record.py --runs "$RUNS"; fi
+          if [ -n "$ONLY" ]; then python scripts/record.py --runs "$RUNS" --start "$START" --only $ONLY; else python scripts/record.py --runs "$RUNS" --start "$START"; fi
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
           ONLY: ${{ inputs.only }}
           RUNS: ${{ inputs.runs }}
+          START: ${{ inputs.start }}
       - name: commit runs
         if: always()
         run: |

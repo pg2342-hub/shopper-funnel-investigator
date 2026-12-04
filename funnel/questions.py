@@ -13,4 +13,5 @@ QUESTIONS = [
      "text": "Do first-time shoppers fall off at a different step than returning ones, and is there anything we can do about it before the next sale?"},
 ]
 
-SEEDED_QUESTION = QUESTIONS[0]["text"]
+SEEDED_QUESTION = ("Do a full audit of our funnel for November through January. File every leak worth at least $50 a week "
+                   "that you can find, not just the biggest few, and flag anything that looks like broken tracking.")

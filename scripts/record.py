@@ -61,6 +61,7 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--only", nargs="*")
     ap.add_argument("--runs", type=int, default=3)
+    ap.add_argument("--start", type=int, default=1, help="first run number")
     ap.add_argument("--replay", action="store_true")
     a = ap.parse_args()
     if a.replay:
@@ -75,7 +76,7 @@ def main() -> None:
     for jid, text, data in jobs():
         if a.only and jid not in a.only:
             continue
-        for n in range(1, a.runs + 1):
+        for n in range(a.start, a.start + a.runs):
             o = run_one(jid, text, data, n, False)
             total += o["usage"]["cost_usd"]
             print(jid, n, json.dumps(o["usage"]), len(o["result"]["findings"]), "accepted,",
