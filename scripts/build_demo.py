@@ -43,7 +43,7 @@ def run_view(rec: dict) -> dict:
         F, L = f["finding"], f["leak"]
         fs.append({"title": F["title"], "segment_label": F["segment_label"], "segment": F["segment"],
                    "step_from": F["step_from"], "step_to": F["step_to"], "seg_rate": L["seg_rate"], "rest_rate": L["rest_rate"],
-                   "seg_sessions": L["seg_sessions"], "p": L["p_value"], "extra": L["extra_reached"],
+                   "seg_sessions": L["seg_sessions"], "p": float(f"{L['p_value']:.6g}"), "extra": L["extra_reached"],
                    "dollars": L["dollars"], "per_week": L["dollars_per_week"], "why": F["why"], "fix": F["fix"],
                    "experiment": F["experiment"], "evidence": ev_rows(F["evidence"], ledger)})
     iss = [{"title": i["issue"]["title"], "what_to_check": i["issue"]["what_to_check"], "affects": i["issue"]["affects"],
