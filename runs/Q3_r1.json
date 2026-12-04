@@ -1,0 +1,816 @@
+{
+ "id": "Q3",
+ "run": 1,
+ "result": {
+  "question": "Which traffic source sends the most shoppers who never look at a product, and is it worth fixing the landing pages they arrive on?",
+  "answer": "Google organic sends the most shoppers who never look at a product: about 94k of its 120k sessions. That's because it sends the most traffic overall, not because it behaves worse. Only about 22% of its visitors view a product, and every major source lands between 20% and 25%, so changing sources won't fix this. The landing page is the problem. Since Nov 23, only 7.7% of the 37k sessions that landed on the Apparel category page viewed a product, against 24% across the rest of the store. Before that date the page was around 35%. The drop shows up in every source and on every device. That makes it worth fixing: we estimate about $29k over the period, or about $2.2k a week. The suggested test is to put a best-seller product grid above the fold. Two other problems are tracking or broken pages, not shopper behavior, and should be checked first. About 26k sessions have no landing page and zero page views. The Dino Game Tee product page (18k sessions) recorded product views on only about 1% of visits for most of the period, and almost nobody can add that tee to the cart.",
+  "findings": [
+   {
+    "finding": {
+     "title": "Shoppers landing on the Apparel category page stopped clicking into products from late November",
+     "segment": "landing_page = '/Google+Redesign/Apparel' AND session_date >= '2020-11-23'",
+     "segment_label": "Apparel category landing page, Nov 23 onward (all sources)",
+     "step_from": "session",
+     "step_to": "viewed_item",
+     "evidence": [
+      {
+       "claim": "Sessions in segment",
+       "value": 37359,
+       "query_id": "q10"
+      },
+      {
+       "claim": "Segment view-item rate",
+       "value": 0.0769,
+       "query_id": "q10"
+      },
+      {
+       "claim": "Rest of store view-item rate same period",
+       "value": 0.2446,
+       "query_id": "q10"
+      },
+      {
+       "claim": "Apparel landing view rate week of Nov 16 (before drop)",
+       "value": 0.37,
+       "query_id": "q5"
+      },
+      {
+       "claim": "Apparel landing view rate week of Dec 21",
+       "value": 0.057,
+       "query_id": "q5"
+      },
+      {
+       "claim": "Post-drop view rate for google organic desktop landers (drop is the same in every source/device)",
+       "value": 0.078,
+       "query_id": "q6"
+      },
+      {
+       "claim": "Add-to-cart rate among segment sessions that did view a product",
+       "value": 0.197,
+       "query_id": "q10"
+      }
+     ],
+     "why": "Hypothesis: the Apparel page changed around Nov 23 (layout, product grid below the fold, a promo banner, or slow-loading tiles) when its traffic quadrupled. The drop is identical across organic, direct, referral, cpc, desktop and mobile, and pages per session fell from ~4.5 to ~2, so it is the page, not the source. Shoppers who do click a product add to cart at a near-normal rate. To confirm: diff the page version/deploy log around Nov 23, check that view_item fires on product clicks from this page, and review click maps.",
+     "fix": "Restore the pre-Nov 23 Apparel layout or put a product grid of best sellers above the fold with working links to product pages.",
+     "experiment": {
+      "change": "A/B test the current Apparel landing page against a version with a best-seller product grid above the fold (the pre-Nov 23 layout)",
+      "primary_metric": "Share of Apparel-landing sessions that view a product",
+      "guardrail": "Purchase conversion rate and revenue per session for Apparel landers",
+      "audience": "All sessions landing on /Google+Redesign/Apparel"
+     }
+    },
+    "ok": true,
+    "problems": [],
+    "leak": {
+     "segment": "landing_page = '/Google+Redesign/Apparel' AND session_date >= '2020-11-23'",
+     "step_from": "session",
+     "step_to": "viewed_item",
+     "seg_sessions": 37359,
+     "seg_reached": 2872,
+     "seg_rate": 0.07687571937150352,
+     "rest_sessions": 303469,
+     "rest_reached": 73886,
+     "rest_rate": 0.2434713265605383,
+     "p_value": 0.0,
+     "extra_reached": 6223.84528897515,
+     "value_per_reach": 4.658392658961103,
+     "dollars": 28993.11520467148,
+     "weeks": 13.142857142857142,
+     "dollars_per_week": 2205.997896007613
+    }
+   }
+  ],
+  "issues": [
+   {
+    "issue": {
+     "title": "~26k sessions with no landing page and zero page views",
+     "evidence": [
+      {
+       "claim": "Sessions with blank/null landing page",
+       "value": 26446,
+       "query_id": "q4"
+      },
+      {
+       "claim": "Average page views for those sessions",
+       "value": 0,
+       "query_id": "q4"
+      },
+      {
+       "claim": "View-item rate on null-landing sessions (all mediums)",
+       "value": 0.012894,
+       "query_id": "q4"
+      },
+      {
+       "claim": "Null-landing sessions from referral (largest source)",
+       "value": 10503,
+       "query_id": "q9"
+      }
+     ],
+     "what_to_check": "Check whether these are hits without a page_view event (e.g. session_start only, consent-mode pings, or bots/self-referrals). Confirm the tag fires page_view on every page template and filter internal/bot referral traffic.",
+     "affects": "Inflates 'never viewed a product' counts for every source (especially referral and (data deleted)) and depresses store-wide session-to-view and conversion rates by ~7% of sessions."
+    },
+    "ok": true
+   },
+   {
+    "issue": {
+     "title": "Google Dino Game Tee product page: view_item mostly not firing and add-to-cart near zero",
+     "evidence": [
+      {
+       "claim": "Sessions landing on Dino Game Tee product page",
+       "value": 18449,
+       "query_id": "q4"
+      },
+      {
+       "claim": "Add-to-cart rate for those sessions",
+       "value": 0.00065,
+       "query_id": "q4"
+      },
+      {
+       "claim": "View-item rate on this product landing page in week of Dec 7 (should be near 100% for a product page)",
+       "value": 0.006,
+       "query_id": "q5"
+      },
+      {
+       "claim": "View-item rate week of Jan 25 after tracking seemingly restored",
+       "value": 0.895,
+       "query_id": "q5"
+      },
+      {
+       "claim": "Add-to-cart rate week of Jan 25 even with view_item firing",
+       "value": 0,
+       "query_id": "q5"
+      }
+     ],
+     "what_to_check": "Load the page: is the item in stock / is the add-to-cart button working? Check the view_item tag on this template between Nov 9 and Jan 18 (it fired ~1% of the time, then came back).",
+     "affects": "Any landing-page or source no-view analysis Nov 9 - Jan 18; this page alone accounts for ~16k sessions recorded as never viewing a product. It is a broken page/tracking, not a landing-page UX leak."
+    },
+    "ok": true
+   }
+  ],
+  "rejected": [],
+  "queries": 10,
+  "transcript": [
+   {
+    "tool": "run_sql",
+    "input": {
+     "sql": "select medium, count(*) n, avg(viewed_item::int) view_rate, avg(added_to_cart::int) atc, avg(purchased::int) conv, sum(revenue) rev from sessions group by 1 order by n desc",
+     "purpose": "view rate by medium"
+    },
+    "output": "q1: 8 row(s)\nmedium | n | view_rate | atc | conv | rev\norganic | 130736 | 0.218134 | 0.040463 | 0.011848 | 119018.0\n(none) | 75979 | 0.204899 | 0.039379 | 0.010871 | 60179.0\nreferral | 71567 | 0.221666 | 0.048975 | 0.019618 | 110354.0\n<Other> | 48734 | 0.197419 | 0.035725 | 0.00831 | 26341.0\n(data deleted) | 17852 | 0.24944 | 0.063746 | 0.029913 | 37879.0\ncpc | 14638 | 0.195655 | 0.032996 | 0.007788 | 7244.0\naffiliate | 533 | 0.136961 | 0.028143 | 0.003752 | 167.0\nemail | 90 | 0.655556 | 0.266667 | 0.155556 | 983.0",
+    "error": false
+   },
+   {
+    "tool": "run_sql",
+    "input": {
+     "sql": "select source, medium, count(*) n, sum(case when not viewed_item then 1 else 0 end) no_view, avg(viewed_item::int) view_rate, avg(purchased::int) conv from sessions group by 1,2 order by no_view desc limit 15",
+     "purpose": "no-view sessions by source"
+    },
+    "output": "q2: 15 row(s)\nsource | medium | n | no_view | view_rate | conv\ngoogle | organic | 120034 | 93763 | 0.218863 | 0.011997\n(direct) | (none) | 75979 | 60411 | 0.204899 | 0.010871\n<Other> | <Other> | 48733 | 39112 | 0.197423 | 0.008311\nshop.googlemerchandisestore.com | referral | 34379 | 27121 | 0.211117 | 0.019227\n<Other> | referral | 33620 | 25629 | 0.237686 | 0.021178\n(data deleted) | (data deleted) | 17529 | 13151 | 0.249758 | 0.030007\ngoogle | cpc | 14637 | 11774 | 0.1956 | 0.007788\n<Other> | organic | 9775 | 7764 | 0.205729 | 0.008593\nanalytics.google.com | referral | 1473 | 1343 | 0.088255 | 0.0\ngooglemerchandisestore.com | referral | 723 | 667 | 0.077455 | 0.004149\nPartners | affiliate | 533 | 460 | 0.136961 | 0.003752\n<Other> | (data deleted) | 323 | 248 | 0.232198 | 0.024768\nbaidu | organic | 243 | 243 | 0.0 | 0.0\ncreatoracademy.youtube.com | referral | 325 | 240 | 0.261538 | 0.003077\n(direct) | organic | 293 | 197 | 0.327645 | 0.030717",
+    "error": false
+   },
+   {
+    "tool": "run_sql",
+    "input": {
+     "sql": "select landing_page, count(*) n, avg(viewed_item::int) view_rate, avg(added_to_cart::int) atc, avg(purchased::int) conv, avg(page_views) pv, avg(engaged::int) eng from sessions where medium='organic' and source='google' group by 1 order by n desc limit 20",
+     "purpose": "google organic landing pages"
+    },
+    "output": "q3: 20 row(s)\nlanding_page | n | view_rate | atc | conv | pv | eng\n/ | 52271 | 0.211379 | 0.057374 | 0.016147 | 5.199633 | 0.963345\n/Google+Redesign/Apparel | 15332 | 0.08916 | 0.013958 | 0.003848 | 2.228803 | 0.988586\n/Google+Redesign/Shop+by+Brand/YouTube | 8626 | 0.193949 | 0.027011 | 0.003014 | 2.503826 | 0.985161\n/Google+Redesign/Apparel/Google+Dino+Game+Tee | 6799 | 0.163112 | 0.000588 | 0.000294 | 1.547139 | 0.99044\n/store.html | 5050 | 0.090891 | 0.016634 | 0.009109 | 2.331683 | 0.98198\n | 5029 | 0.015709 | 0.000994 | 0.0 | 0.0 | 0.06799\n/Google+Redesign/Apparel/Mens/Mens+T+Shirts | 2535 | 0.37002 | 0.073767 | 0.009073 | 4.329783 | 0.980276\n/Google+Redesign/Lifestyle/Drinkware | 1594 | 0.083438 | 0.006274 | 0.004391 | 2.013174 | 0.905897\n/Google+Redesign/Shop+by+Brand/Google | 1435 | 0.514286 | 0.154704 | 0.050871 | 7.220906 | 0.974913\n/Google+Redesign/Lifestyle/Bags | 1085 | 0.131797 | 0.01106 | 0.001843 | 2.236866 | 0.913364\n/Google+Redesign/Apparel/Mens | 1083 | 0.415512 | 0.085873 | 0.036934 | 5.385042 | 0.928901\n/signin.html | 1028 | 0.178016 | 0.049611 | 0.023346 | 5.846304 | 0.917315\n/Google+Redesign/Apparel/YouTube+Icon+Hoodie+Black | 945 | 0.043386 | 0.004233 | 0.002116 | 2.016931 | 0.992593\n/store-policies/frequently-asked-questions/ | 917 | 0.023991 | 0.004362 | 0.0 | 1.832061 | 0.976009\n/basket.html | 917 | 0.330425 | 0.12759 | 0.074155 | 6.12759 | 0.940022\n/Google+Redesign/Stationery/Stickers | 874 | 0.270023 | 0.056064 | 0.004577 | 3.209382 | 0.987414\n/Google+Redesign/bags/backpacks/ | 591 | 0.370558 | 0.025381 | 0.0 | 3.165821 | 0.98308\n/Google+Redesign/Accessories/Google+Chrome+Dinosaur+Collectible | 560 | 0.910714 | 0.008929 | 0.005357 | 2.033929 | 0.982143\n/Google+Redesign/Clearance | 551 | 0.373866 | 0.116152 | 0.036298 | 5.976407 | 0.916515\n/Google+Redesign/New | 500 | 0.334 | 0.08 | 0.034 | 4.86 | 0.906",
+    "error": false
+   },
+   {
+    "tool": "run_sql",
+    "input": {
+     "sql": "select landing_page, count(*) n, avg(viewed_item::int) view_rate, avg(added_to_cart::int) atc, avg(purchased::int) conv, avg(page_views) pv from sessions group by 1 order by n desc limit 20",
+     "purpose": "landing pages store-wide"
+    },
+    "output": "q4: 20 row(s)\nlanding_page | n | view_rate | atc | conv | pv\n/ | 153011 | 0.214802 | 0.060035 | 0.01777 | 5.205227\n/Google+Redesign/Apparel | 39233 | 0.089797 | 0.014783 | 0.003466 | 2.203935\n | 26446 | 0.012894 | 0.001664 | 3.8e-05 | 0.0\n/Google+Redesign/Shop+by+Brand/YouTube | 23445 | 0.192664 | 0.02653 | 0.002261 | 2.426189\n/Google+Redesign/Apparel/Google+Dino+Game+Tee | 18449 | 0.119031 | 0.00065 | 0.000217 | 1.507507\n/store.html | 14024 | 0.098688 | 0.020322 | 0.011694 | 2.458928\n/Google+Redesign/Apparel/Mens/Mens+T+Shirts | 6958 | 0.356424 | 0.067117 | 0.006755 | 4.055188\n/Google+Redesign/Lifestyle/Drinkware | 5036 | 0.103852 | 0.019261 | 0.008737 | 2.411835\n/signin.html | 4298 | 0.16845 | 0.048162 | 0.029316 | 5.476035\n/Google+Redesign/Apparel/Mens | 3852 | 0.412253 | 0.094237 | 0.038681 | 5.423157\n/basket.html | 3764 | 0.353879 | 0.15356 | 0.100956 | 7.099628\n/Google+Redesign/Lifestyle/Bags | 3595 | 0.142976 | 0.018081 | 0.004172 | 2.483449\n/Google+Redesign/Shop+by+Brand/Google | 3277 | 0.488251 | 0.140372 | 0.046384 | 6.923711\n/store-policies/frequently-asked-questions/ | 2715 | 0.026888 | 0.005893 | 0.001473 | 1.826888\n/Google+Redesign/Apparel/YouTube+Icon+Hoodie+Black | 2418 | 0.042597 | 0.006617 | 0.001654 | 1.988834\n/Google+Redesign/Clearance | 2384 | 0.370386 | 0.112836 | 0.033977 | 5.72651\n/Google+Redesign/Stationery/Stickers | 2293 | 0.281291 | 0.056694 | 0.004797 | 3.190144\n/Google+Redesign/New | 2130 | 0.326291 | 0.073709 | 0.030047 | 5.410329\n/Google+Redesign/Accessories | 1554 | 0.109395 | 0.005148 | 0.0 | 1.918275\n/Google+Redesign/Accessories/Google+Chrome+Dinosaur+Collectible | 1536 | 0.91862 | 0.007812 | 0.003906 | 2.154297",
+    "error": false
+   },
+   {
+    "tool": "run_sql",
+    "input": {
+     "sql": "select date_trunc('week', session_date) wk, landing_page, count(*) n, round(avg(viewed_item::int),3) vr, round(avg(added_to_cart::int),4) atc, round(avg(page_views),2) pv from sessions where landing_page in ('/Google+Redesign/Apparel','/Google+Redesign/Apparel/Google+Dino+Game+Tee','') group by 1,2 order by 2,1",
+     "purpose": "weekly trend for suspicious landing pages"
+    },
+    "output": "q5: 28 row(s)\nwk | landing_page | n | vr | atc | pv\n2020-10-26T00:00:00 | /Google+Redesign/Apparel | 66 | 0.379 | 0.0152 | 3.68\n2020-11-02T00:00:00 | /Google+Redesign/Apparel | 610 | 0.33 | 0.0 | 4.43\n2020-11-09T00:00:00 | /Google+Redesign/Apparel | 601 | 0.339 | 0.0 | 4.69\n2020-11-16T00:00:00 | /Google+Redesign/Apparel | 597 | 0.37 | 0.0201 | 5.14\n2020-11-23T00:00:00 | /Google+Redesign/Apparel | 2215 | 0.125 | 0.0176 | 2.1\n2020-11-30T00:00:00 | /Google+Redesign/Apparel | 2851 | 0.107 | 0.0263 | 1.87\n2020-12-07T00:00:00 | /Google+Redesign/Apparel | 3944 | 0.08 | 0.0231 | 1.78\n2020-12-14T00:00:00 | /Google+Redesign/Apparel | 4564 | 0.085 | 0.0186 | 1.63\n2020-12-21T00:00:00 | /Google+Redesign/Apparel | 4029 | 0.057 | 0.0107 | 1.45\n2020-12-28T00:00:00 | /Google+Redesign/Apparel | 4014 | 0.055 | 0.008 | 2.21\n2021-01-04T00:00:00 | /Google+Redesign/Apparel | 4219 | 0.068 | 0.0102 | 2.37\n2021-01-11T00:00:00 | /Google+Redesign/Apparel | 4094 | 0.074 | 0.0139 | 2.45\n2021-01-18T00:00:00 | /Google+Redesign/Apparel | 3726 | 0.076 | 0.0158 | 2.51\n2021-01-25T00:00:00 | /Google+Redesign/Apparel | 3703 | 0.072 | 0.0116 | 2.45\n2020-10-26T00:00:00 | /Google+Redesign/Apparel/Google+Dino+Game+Tee | 14 | 0.929 | 0.0 | 1.36\n2020-11-02T00:00:00 | /Google+Redesign/Apparel/Google+Dino+Game+Tee | 143 | 0.434 | 0.0 | 1.64\n2020-11-09T00:00:00 | /Google+Redesign/Apparel/Google+Dino+Game+Tee | 202 | 0.069 | 0.0 | 1.55\n2020-11-16T00:00:00 | /Google+Redesign/Apparel/Google+Dino+Game+Tee | 255 | 0.055 | 0.0 | 1.49\n2020-11-23T00:00:00 | /Google+Redesign/Apparel/Google+Dino+Game+Tee | 226 | 0.031 | 0.0 | 1.53\n2020-11-30T00:00:00 | /Google+Redesign/Apparel/Google+Dino+Game+Tee | 1093 | 0.016 | 0.0027 | 1.16\n2020-12-07T00:00:00 | /Google+Redesign/Apparel/Google+Dino+Game+Tee | 3341 | 0.006 | 0.0006 | 1.08\n2020-12-14T00:00:00 | /Google+Redesign/Apparel/Google+Dino+Game+Tee | 3434 | 0.012 | 0.0006 | 1.09\n2020-12-21T00:00:00 | /Google+Redesign/Apparel/Google+Dino+Game+Tee | 1810 | 0.015 | 0.0 | 1.09\n2020-12-28T00:00:00 | /Google+Redesign/Apparel/Google+Dino+Game+Tee | 1160 | 0.014 | 0.0 | 1.89\n2021-01-04T00:00:00 | /Google+Redesign/Apparel/Google+Dino+Game+Tee | 1919 | 0.007 | 0.0005 | 1.99\n2021-01-11T00:00:00 | /Google+Redesign/Apparel/Google+Dino+Game+Tee | 1880 | 0.012 | 0.0005 | 2.0\n2021-01-18T00:00:00 | /Google+Redesign/Apparel/Google+Dino+Game+Tee | 1796 | 0.488 | 0.0017 | 2.07\n2021-01-25T00:00:00 | /Google+Redesign/Apparel/Google+Dino+Game+Tee | 1176 | 0.895 | 0.0 | 2.09",
+    "error": false
+   },
+   {
+    "tool": "run_sql",
+    "input": {
+     "sql": "select case when session_date < '2020-11-23' then 'pre' else 'post' end per, medium, device, count(*) n, round(avg(viewed_item::int),3) vr, round(avg(page_views),2) pv from sessions where landing_page='/Google+Redesign/Apparel' group by 1,2,3 having count(*)>150 order by 1 desc,4 desc",
+     "purpose": "Apparel landing view rate pre/post by medium and device"
+    },
+    "output": "q6: 20 row(s)\nper | medium | device | n | vr | pv\npre | organic | desktop | 402 | 0.358 | 4.7\npre | organic | mobile | 300 | 0.37 | 5.28\npre | (none) | desktop | 212 | 0.368 | 4.42\npre | referral | desktop | 209 | 0.316 | 4.06\npre | referral | mobile | 156 | 0.295 | 4.2\npre | (none) | mobile | 151 | 0.384 | 5.11\npost | organic | desktop | 9114 | 0.078 | 2.1\npost | organic | mobile | 6280 | 0.076 | 2.1\npost | (none) | desktop | 4680 | 0.068 | 2.0\npost | <Other> | desktop | 3463 | 0.066 | 1.99\npost | (none) | mobile | 3276 | 0.067 | 1.99\npost | referral | desktop | 3075 | 0.092 | 2.15\npost | <Other> | mobile | 2329 | 0.063 | 1.94\npost | referral | mobile | 2150 | 0.093 | 2.25\npost | cpc | desktop | 1059 | 0.079 | 2.03\npost | cpc | mobile | 689 | 0.067 | 1.91\npost | organic | tablet | 365 | 0.077 | 2.17\npost | (data deleted) | desktop | 233 | 0.283 | 4.1\npost | (none) | tablet | 183 | 0.038 | 1.87\npost | (data deleted) | mobile | 164 | 0.201 | 2.64",
+    "error": false
+   },
+   {
+    "tool": "run_sql",
+    "input": {
+     "sql": "select medium, count(*) n, sum(case when landing_page='' then 1 else 0 end) blank, round(avg(case when landing_page='' then 1 else 0 end),3) blank_share from sessions group by 1 order by n desc",
+     "purpose": "blank landing page share by medium"
+    },
+    "output": "q7: 8 row(s)\nmedium | n | blank | blank_share\norganic | 130736 | 0 | 0.0\n(none) | 75979 | 0 | 0.0\nreferral | 71567 | 0 | 0.0\n<Other> | 48734 | 0 | 0.0\n(data deleted) | 17852 | 0 | 0.0\ncpc | 14638 | 0 | 0.0\naffiliate | 533 | 0 | 0.0\nemail | 90 | 0 | 0.0",
+    "error": false
+   },
+   {
+    "tool": "run_sql",
+    "input": {
+     "sql": "select date_trunc('week', session_date) wk, count(*) n, round(avg(viewed_item::int),3) vr_all, round(avg(case when landing_page='/' then viewed_item::int end),3) vr_home, round(avg(case when landing_page<>'/Google+Redesign/Apparel' and landing_page<>'/Google+Redesign/Apparel/Google+Dino+Game+Tee' and landing_page is not null and landing_page<>'' then viewed_item::int end),3) vr_rest, sum(case when landing_page is null then 1 else 0 end) null_lp from sessions group by 1 order by 1",
+     "purpose": "weekly store view rate baseline and null landing pages"
+    },
+    "output": "q8: 14 row(s)\nwk | n | vr_all | vr_home | vr_rest | null_lp\n2020-10-26T00:00:00 | 2625 | 0.205 | 0.212 | 0.209 | 174\n2020-11-02T00:00:00 | 24991 | 0.221 | 0.199 | 0.239 | 2331\n2020-11-09T00:00:00 | 22508 | 0.247 | 0.241 | 0.273 | 2196\n2020-11-16T00:00:00 | 25914 | 0.256 | 0.254 | 0.281 | 2444\n2020-11-23T00:00:00 | 27780 | 0.234 | 0.239 | 0.269 | 2255\n2020-11-30T00:00:00 | 31088 | 0.25 | 0.267 | 0.304 | 2683\n2020-12-07T00:00:00 | 38729 | 0.212 | 0.226 | 0.274 | 2860\n2020-12-14T00:00:00 | 33411 | 0.212 | 0.256 | 0.287 | 2411\n2020-12-21T00:00:00 | 22083 | 0.186 | 0.233 | 0.257 | 1247\n2020-12-28T00:00:00 | 20444 | 0.152 | 0.153 | 0.2 | 937\n2021-01-04T00:00:00 | 29029 | 0.153 | 0.138 | 0.193 | 1599\n2021-01-11T00:00:00 | 27707 | 0.175 | 0.176 | 0.225 | 1693\n2021-01-18T00:00:00 | 27478 | 0.236 | 0.192 | 0.262 | 1742\n2021-01-25T00:00:00 | 26342 | 0.235 | 0.188 | 0.247 | 1874",
+    "error": false
+   },
+   {
+    "tool": "run_sql",
+    "input": {
+     "sql": "select medium, count(*) n, round(avg(page_views),2) pv, round(avg(engaged::int),3) eng, round(avg(viewed_item::int),3) vr, sum(purchased::int) purch from sessions where landing_page is null group by 1 order by n desc",
+     "purpose": "null landing page sessions by medium"
+    },
+    "output": "q9: 8 row(s)\nmedium | n | pv | eng | vr | purch\nreferral | 10503 | 0.0 | 0.066 | 0.007 | 1\norganic | 5444 | 0.0 | 0.07 | 0.015 | 0\n(data deleted) | 4529 | 0.0 | 0.064 | 0.016 | 0\n(none) | 4425 | 0.0 | 0.068 | 0.017 | 0\n<Other> | 1157 | 0.0 | 0.081 | 0.023 | 0\ncpc | 300 | 0.0 | 0.081 | 0.023 | 0\naffiliate | 83 | 0.0 | 0.036 | 0.0 | 0\nemail | 5 | 0.0 | 0.4 | 0.2 | 0",
+    "error": false
+   },
+   {
+    "tool": "run_sql",
+    "input": {
+     "sql": "select (landing_page='/Google+Redesign/Apparel' and session_date>='2020-11-23') seg, count(*) n, round(avg(viewed_item::int),4) vr, sum(viewed_item::int) viewers, round(avg(purchased::int),4) conv, round(avg(case when viewed_item then added_to_cart::int end),3) atc_given_view from sessions where session_date>='2020-11-23' and landing_page is not null group by 1",
+     "purpose": "Apparel landing segment vs rest of store since Nov 23"
+    },
+    "output": "q10: 2 row(s)\nseg | n | vr | viewers | conv | atc_given_view\nTrue | 37359 | 0.0769 | 2872 | 0.0026 | 0.197\nFalse | 227431 | 0.2446 | 55634 | 0.0166 | 0.252",
+    "error": false
+   },
+   {
+    "tool": "flag_data_issue",
+    "input": {
+     "title": "~26k sessions with no landing page and zero page views",
+     "evidence": [
+      {
+       "claim": "Sessions with blank/null landing page",
+       "value": 26446,
+       "query_id": "q4"
+      },
+      {
+       "claim": "Average page views for those sessions",
+       "value": 0,
+       "query_id": "q4"
+      },
+      {
+       "claim": "View-item rate on null-landing sessions (all mediums)",
+       "value": 0.012894,
+       "query_id": "q4"
+      },
+      {
+       "claim": "Null-landing sessions from referral (largest source)",
+       "value": 10503,
+       "query_id": "q9"
+      }
+     ],
+     "what_to_check": "Check whether these are hits without a page_view event (e.g. session_start only, consent-mode pings, or bots/self-referrals). Confirm the tag fires page_view on every page template and filter internal/bot referral traffic.",
+     "affects": "Inflates 'never viewed a product' counts for every source (especially referral and (data deleted)) and depresses store-wide session-to-view and conversion rates by ~7% of sessions."
+    },
+    "output": "accepted",
+    "error": false
+   },
+   {
+    "tool": "flag_data_issue",
+    "input": {
+     "title": "Google Dino Game Tee product page: view_item mostly not firing and add-to-cart near zero",
+     "evidence": [
+      {
+       "claim": "Sessions landing on Dino Game Tee product page",
+       "value": 18449,
+       "query_id": "q4"
+      },
+      {
+       "claim": "Add-to-cart rate for those sessions",
+       "value": 0.00065,
+       "query_id": "q4"
+      },
+      {
+       "claim": "View-item rate on this product landing page in week of Dec 7 (should be near 100% for a product page)",
+       "value": 0.006,
+       "query_id": "q5"
+      },
+      {
+       "claim": "View-item rate week of Jan 25 after tracking seemingly restored",
+       "value": 0.895,
+       "query_id": "q5"
+      },
+      {
+       "claim": "Add-to-cart rate week of Jan 25 even with view_item firing",
+       "value": 0,
+       "query_id": "q5"
+      }
+     ],
+     "what_to_check": "Load the page: is the item in stock / is the add-to-cart button working? Check the view_item tag on this template between Nov 9 and Jan 18 (it fired ~1% of the time, then came back).",
+     "affects": "Any landing-page or source no-view analysis Nov 9 - Jan 18; this page alone accounts for ~16k sessions recorded as never viewing a product. It is a broken page/tracking, not a landing-page UX leak."
+    },
+    "output": "accepted",
+    "error": false
+   },
+   {
+    "tool": "file_finding",
+    "input": {
+     "title": "Shoppers landing on the Apparel category page stopped clicking into products from late November",
+     "segment": "landing_page = '/Google+Redesign/Apparel' AND session_date >= '2020-11-23'",
+     "segment_label": "Apparel category landing page, Nov 23 onward (all sources)",
+     "step_from": "session",
+     "step_to": "viewed_item",
+     "evidence": [
+      {
+       "claim": "Sessions in segment",
+       "value": 37359,
+       "query_id": "q10"
+      },
+      {
+       "claim": "Segment view-item rate",
+       "value": 0.0769,
+       "query_id": "q10"
+      },
+      {
+       "claim": "Rest of store view-item rate same period",
+       "value": 0.2446,
+       "query_id": "q10"
+      },
+      {
+       "claim": "Apparel landing view rate week of Nov 16 (before drop)",
+       "value": 0.37,
+       "query_id": "q5"
+      },
+      {
+       "claim": "Apparel landing view rate week of Dec 21",
+       "value": 0.057,
+       "query_id": "q5"
+      },
+      {
+       "claim": "Post-drop view rate for google organic desktop landers (drop is the same in every source/device)",
+       "value": 0.078,
+       "query_id": "q6"
+      },
+      {
+       "claim": "Add-to-cart rate among segment sessions that did view a product",
+       "value": 0.197,
+       "query_id": "q10"
+      }
+     ],
+     "why": "Hypothesis: the Apparel page changed around Nov 23 (layout, product grid below the fold, a promo banner, or slow-loading tiles) when its traffic quadrupled. The drop is identical across organic, direct, referral, cpc, desktop and mobile, and pages per session fell from ~4.5 to ~2, so it is the page, not the source. Shoppers who do click a product add to cart at a near-normal rate. To confirm: diff the page version/deploy log around Nov 23, check that view_item fires on product clicks from this page, and review click maps.",
+     "fix": "Restore the pre-Nov 23 Apparel layout or put a product grid of best sellers above the fold with working links to product pages.",
+     "experiment": {
+      "change": "A/B test the current Apparel landing page against a version with a best-seller product grid above the fold (the pre-Nov 23 layout)",
+      "primary_metric": "Share of Apparel-landing sessions that view a product",
+      "guardrail": "Purchase conversion rate and revenue per session for Apparel landers",
+      "audience": "All sessions landing on /Google+Redesign/Apparel"
+     }
+    },
+    "output": "accepted. Code sizing: segment 7.7% vs rest 24.3% on 37,359 sessions, about $28,993 over the period ($2,206 a week).",
+    "error": false
+   },
+   {
+    "tool": "finish",
+    "input": {
+     "answer": "Google organic sends the most shoppers who never look at a product: about 94k of its 120k sessions. That's because it sends the most traffic overall, not because it behaves worse. Only about 22% of its visitors view a product, and every major source lands between 20% and 25%, so changing sources won't fix this. The landing page is the problem. Since Nov 23, only 7.7% of the 37k sessions that landed on the Apparel category page viewed a product, against 24% across the rest of the store. Before that date the page was around 35%. The drop shows up in every source and on every device. That makes it worth fixing: we estimate about $29k over the period, or about $2.2k a week. The suggested test is to put a best-seller product grid above the fold. Two other problems are tracking or broken pages, not shopper behavior, and should be checked first. About 26k sessions have no landing page and zero page views. The Dino Game Tee product page (18k sessions) recorded product views on only about 1% of visits for most of the period, and almost nobody can add that tee to the cart."
+    },
+    "output": "done",
+    "error": false
+   }
+  ]
+ },
+ "usage": {
+  "turns": 9,
+  "cost_usd": 0.1764,
+  "latency_s": 58.9,
+  "input_tokens": 20,
+  "cache_read_tokens": 69706,
+  "output_tokens": 5209,
+  "model": "claude-opus-5-5"
+ },
+ "turns": [
+  {
+   "key": "57c1c17f343e7eb7",
+   "model": "claude-opus-5-5",
+   "content": [
+    {
+     "signature": "CAQS6AQKEAgUGAI4AUIIdGhpbmtpbmcSDBcW81C0nE4QNSVTnBoMMUR5yzrmTaZChMKCIjAPn6vTryjcxaMOH0PaPpa93EcZ/StHeUkoD0K/VcTWoiV66ISy47z2lDLuSQXHzmMqhQRuF7ahISs8bAw+nePAuuu/z4/6N1qBIrd7Vs+NThZ2fPeLASWVNwzRVovzIXZnZay9hOsJeEyxZMk2CXhIn5TPJynBKqrj0sA0vX4LRJx2Lu6X3AHa0vpGM8GtrtlTh2x+lHV2WK/m2lr638iT74nWhJa8jfbo4u1QUC/Dxiujamkb9RPsvxipVh/BT3kECdUOr+zDTbIRMhffrCiGCyPMZ1VTWLdF3cjLCyVjM2YubGYvgm4QlxQpIMAW+E6kh2YZq5pxBUOeAIrRjOsCOs8r2cEmYcpZWRdiGfuvFyfDEQyLaH+j85Sgj5kvE1OpM2zAzorcJA+kOgxR21GM7TGwUL+PfDtsmfhzwDdlUmGMMA2L5dKjhcIwpEKUZcqSejmufixArl5celLeRhX40US8ENYEHa9snKDUsbZp07Wuz0kNWspoe7Ho8Vm4soIbdhVLQLn68HAek1iGpCmWbt5VyaHgEIi84sECHwyzblpKv/6d9tXxQwkViQt383h2kwscgb+hRHwHxLOaufOqdAPRDOWqJibpM7d//Vy8PrZMf8vGKjP4ewIVThtS/1KwrwuPPk+QyLbxvuWvmK8W+/eP0yFWIZFhcWtde5z39u93dhumnobX5v4tqtTikFx647HrRWz3A4GBx/+9leMY3kQlaqZABjSYXHkXAjIVsM9UqIGrromUGAE=",
+     "thinking": "",
+     "type": "thinking"
+    },
+    {
+     "id": "toolu_01VcBQZ571fCAGjjRRRsw21Q",
+     "input": {
+      "sql": "select medium, count(*) n, avg(viewed_item::int) view_rate, avg(added_to_cart::int) atc, avg(purchased::int) conv, sum(revenue) rev from sessions group by 1 order by n desc",
+      "purpose": "view rate by medium"
+     },
+     "name": "run_sql",
+     "type": "tool_use",
+     "caller": {
+      "type": "direct"
+     }
+    },
+    {
+     "id": "toolu_01LxnD2VeAXkfFSHLHAp7zkc",
+     "input": {
+      "sql": "select source, medium, count(*) n, sum(case when not viewed_item then 1 else 0 end) no_view, avg(viewed_item::int) view_rate, avg(purchased::int) conv from sessions group by 1,2 order by no_view desc limit 15",
+      "purpose": "no-view sessions by source"
+     },
+     "name": "run_sql",
+     "type": "tool_use",
+     "caller": {
+      "type": "direct"
+     }
+    }
+   ],
+   "usage": {
+    "input": 4,
+    "output": 324,
+    "cache_write": 117,
+    "cache_read": 2506
+   },
+   "cost_usd": 0.00758,
+   "latency_s": 3.98
+  },
+  {
+   "key": "9f910a5871e01b8a",
+   "model": "claude-opus-5-5",
+   "content": [
+    {
+     "signature": "CAQSngYKEAgUGAI4AUIIdGhpbmtpbmcSDFcxAC6WcKtT+SFaJRoMOXZpzb/dcjTj2AT2IjAnZOam4U2nIzAKbGnBFnXl/EkFsnrm2pWDlhTvegYp/3W4cl7BE9d7b9rCOoHirckquwXC4PdS1gNLQUp0Qc/BW7JxYPVr1LvVtbOgT1KDj2xmgCbyEwHKQ409xJJBD8UQdq26V/TFlnpCgQXIVYW6Ox+6aXSjcn1uIkxq3JZRXHwvgfFFNKsx48reO+855nVDrx13pYd3TypLebrOhz5ejDAGF6DMyFP4ZHPJATacCwx+LOOSBnOTE48DEcjGErEYjwPRIGMr9u0qbGhXz7DRcHl/kZHXiKfad2pQbGk6AkEYL2BOy1cKmU7HVhTRe1UnGsf7I0qORDexG4n/uH6UXqzO1aK/Ni6x34N/6qKeRaGSkHVMo69iA8xgrsHjodCgwHTshlVT9WeViazqCx+a1eoAHzhl8JElMA/FairT9OdrXpKPyu3tqBP8BBuqD1u4QdhgymnUQbqfwku+zm2vTxiOq/K5xQ5hDlTcNVg6TiVSjxD0iMJV8nmXFv4YWqdKd4C+GvjIQfDkoHnv/h8g58xtHOxPJNEjrph9BdRvU7ox6zgdxBCi8vJTsaBxom6v939z6dx8T5mj5KWQnH847fMHnVGBwehB8nkhbS/Fi3QkHo5/Krot8CYdNaJ9a2jiMM032T8somT222ZP6R75rPKjSs4UWwAVnER0MLz7P4esBKi7WCKaxiLDNLUpI6q/sDl2Uwu6PZbXmsqaTMj5ASMt8oFAAIB3EbnZ9dk6udvvEFiVbA+EttOdwikzkBKRe87TeSU2M6B7J8oG/qOPfP08sKAaxXM6bRtIoyT1az1ZEVyttGBXm3ki5/LK819LWyqn33D3kEs+SxuZ9yVIfpVT4HutLLbRyxrnpYnOllM0AuIjSOK8n2j2SHbSlNUh0OCTmOMx+nPGRG5zyjOqrkMGoPbKOpG9DZTTJSbZPd4Wsp9Z1npzxmBMf0EJoDqrCPvy1greEBwBbL56cVcieHfCInD5Ohs4xhl/SosYAQ==",
+     "thinking": "",
+     "type": "thinking"
+    },
+    {
+     "id": "toolu_01GSjEFEhwEwKG2bAP2ki7T4",
+     "input": {
+      "sql": "select landing_page, count(*) n, avg(viewed_item::int) view_rate, avg(added_to_cart::int) atc, avg(purchased::int) conv, avg(page_views) pv, avg(engaged::int) eng from sessions where medium='organic' and source='google' group by 1 order by n desc limit 20",
+      "purpose": "google organic landing pages"
+     },
+     "name": "run_sql",
+     "type": "tool_use",
+     "caller": {
+      "type": "direct"
+     }
+    },
+    {
+     "id": "toolu_017ufWo4H67oByGrsH21qVK6",
+     "input": {
+      "sql": "select landing_page, count(*) n, avg(viewed_item::int) view_rate, avg(added_to_cart::int) atc, avg(purchased::int) conv, avg(page_views) pv from sessions group by 1 order by n desc limit 20",
+      "purpose": "landing pages store-wide"
+     },
+     "name": "run_sql",
+     "type": "tool_use",
+     "caller": {
+      "type": "direct"
+     }
+    }
+   ],
+   "usage": {
+    "input": 2,
+    "output": 383,
+    "cache_write": 1213,
+    "cache_read": 2623
+   },
+   "cost_usd": 0.01426,
+   "latency_s": 4.04
+  },
+  {
+   "key": "3b15a8614f729515",
+   "model": "claude-opus-5-5",
+   "content": [
+    {
+     "signature": "CAQStgoKEAgUGAI4AUIIdGhpbmtpbmcSDORfgZEcDwrP10bNRRoMeqInLmzLHwUx0q13IjBDw+SZ57ObvZSebqv1cavnqXocVTlJ30k0A5k6zsG3cOuyPP6fE0N/CvavsBJa4rQq0wlaZsqO9sa/KQ8Ct5WIcdq3KWgBeg7BboAMaf2EvbBzgHTcK0PLTpYmck278LhlXpfE7Iv7upX4s91JX0VU2/TIkkTE2Pihf5DtIq1a/6DuAZVfwdwBu8md1wrRBJab6ys1iMoVm8hXIWiRrtSRGYF4nw0ei9Y6bL0nn5wbhS45leJVjRCZdSg6hkqlRwm9YH09ZfARRaPZRPqSjT0JxZTYkj5K+kot6GsNeSYBdOyBdaTx91kRrAEHVv+zusEsR5rtfqHq9kmOIinSAjp12FcvAkTNfAAz2+ul7tb+C0zuuyZHbtv42QuwuLa3uF5RYS+9x6FyzaHJlG7qEIqpN2rp8msed2jDvAM0CCxQbVa6xh9Y3kr9waiHFMZTWYD7Biim5hiPLZqO9OThHEJ7ERfOBPmsFLDzilOQm5w6xIZJo81b9TaPqJdrgAz04CU4oUmWWbGtAMoF6Nb8iv7YxjFAtrERasASjTyn8Ic1a+YKBbZ+HHh21bOIQ7RLQGDezXJmsF8B81mJBWedo1U4D/oqAV4Idk1Q+8TL7eBq/TouzowQMRAfNCKBT/Ekj/F+0nT2sIJ/VONrY31u3+VRM/kg0zRMJ6nxy13TZOp+OCqTUEtnVeeKj4635Efk/WtS99dnv5vTyyG2dPKI2rFsIZe0QI0aa7rFK9t9I2K/L+sNW2dxXUdCaGB4BEnkURw6hxf+UZBBpEChOkVEm5/aCqqtowZpZ6CpurNKgPu2S3CW88V8kLQXxeKGkh8P5/S9ICI23W3pu14eVn2LvUBygImUKdHf8DdTI3N/IlbjPXO1tOxyVyI9Oe8t1C78N6kB2n6Y7S2IrtYQYOexe28pv2A75a4EkUBrtrYYoaUOkf1R79x/cB+DSFwDBj58OltKlrPkc4B1bHC6kFDuHDaEP9/RJY7I9QBqB3fhMMP4i7CsqSPpMZKM3T6M0FXBThrEZwRFumI9CLJPfHsvKPY/7X0hPhTuuyQfOa7JfnpRTmJFQMHvtN02K2SEaFSQvP+E1Zjwg43uEitjijn/IxfJOWTZFpOgpCaYqzULGuvpEzreeWf6wYyzR+niRVkR6mZS2Ifspdx7D8BB8uD7Pqj7229FjLI2+RQNLBDfpuBWUPtx14B3/SbHLE/ffVwVfXiCWP7BT1peZtyH6cFKZlySiMIjelB8YHVUWVoLovTUMXP5Q5ntCCZ3wjT/xh3FfM9CYoEw3RHZdLOugwSULHgMP37E8UgX45Cp9HuNvMSt4AowScKI+IBHucP4KDgi1rmngs/ivK1kpCmUviqkZPW34dc9uOs0DS2dfvNS9lSlSqYtd2Ofuk/m4qMRrtrGyaDeZ1QNrR/fWVUpX70RU1vH7cDxwu6nyJl7pzov605k2AHqa8nVdnEWx4t/4fOOfI7umsxHaW20VN9INTXgxvTqmUfymqK7GhfiAY891VFJQRlwBy6rSg9pG49+ers4fRBCD884cha7u2r8KiuEjs+/mk0x9I5NYtdTlwm4yOYpLIHJo6cg96ao9atsJw6Zbn6uuUt28Gvc7TEVyF7RyvtBjo+jr0UC9DjSn1/Qr7ldCeM5HarPDZPtnHqHhGHO2W5l3ZULt03zOxRemvtWPhriacpvPaDJyu/HcE3EDXu+RtUKsnm3pRgB",
+     "thinking": "",
+     "type": "thinking"
+    },
+    {
+     "id": "toolu_01GrjFL1BkL31Rv9Ezwy3axP",
+     "input": {
+      "sql": "select date_trunc('week', session_date) wk, landing_page, count(*) n, round(avg(viewed_item::int),3) vr, round(avg(added_to_cart::int),4) atc, round(avg(page_views),2) pv from sessions where landing_page in ('/Google+Redesign/Apparel','/Google+Redesign/Apparel/Google+Dino+Game+Tee','') group by 1,2 order by 2,1",
+      "purpose": "weekly trend for suspicious landing pages"
+     },
+     "name": "run_sql",
+     "type": "tool_use",
+     "caller": {
+      "type": "direct"
+     }
+    }
+   ],
+   "usage": {
+    "input": 2,
+    "output": 475,
+    "cache_write": 2596,
+    "cache_read": 3836
+   },
+   "cost_usd": 0.02326,
+   "latency_s": 5.34
+  },
+  {
+   "key": "62ddce8e7885577a",
+   "model": "claude-opus-5-5",
+   "content": [
+    {
+     "signature": "CAQS2AgKEAgUGAI4AUIIdGhpbmtpbmcSDDVDfWK8dVkgtb2m6hoM+TAiXmWrVPliz/XEIjBoYR9hN/Cm7EQasWAQvsf6gbFZp+r2ql0Dq/B8Cvo47ajMVDBZe1P9C7qelCU0CAkq9QfxfuiiM1+uyOUBZo6HtWxqkRy5KlZ2zBZwRGJGFsMgLwThksK5M9FvgOeOyNAuWDWwwfJRbWv2xKJ4VXGl7VqXFtZwaGuHpmQYjyzdHdg7ced4CPOjm4YB9iK8C1bxAvR3BBenNtUIIsW7tG0B4KFcnFnF5F1NYG6SkDYa44dhl1LUZgYCcquhWvB7XzIvBw31tQnjVHloY0n15yG10yzzANNXxLkRja/L4pyTA5aQ7LN9nFE+s4hTrKXfTi6MxFs03PnuilhqSfjjNB18Q7INlbGaz71zAKEkrdxhzbG8pF81mo3a6gp59MfOiyPquc2UxbVy6QCmXZT2QApjm8ojF1V1mEkJAMEssKvnHtAwe7uZF3Nx43f6nJyaFv3I3mdvXysOrxackFRiyKAwzaA93O3cMDOOaEy9yAbcO1DhKU3TZL89VweqM71sXDnv6ztOgMLLSmzxaEmFcLjoNp+O7AHS8FQv24yLOElgoKo1IQZdwQud9dwKxq4QCpWelh/L1DmMFvsApyEVvSviat70yg+Mrc/JJl56z8TH6O0Hc+ZzVn5hFWOEACAGh03CqK5xfS0ItQ6J7BmVxOniBG8oEkvLp5016JdKe3yD4VjOyqGUQV7w43K+c3GbHGX2xB1BdnOoI0G5GhUaEMA/ZhvNyjeHpqOxlzvlTVhvsIVcoSyqXibcGgTZeya9UQLRsHzy3yNzDJZvmNSvHYruf35v7buV+0MWo0rqV2pnPWRMPri99/KmCyJruuZiU63UFhrkAphN7mf8YeYD7xAM6yniBFtk3NdJsEzLhNIvYm3B+VLNih0CikZa7K4Z3CvF512YjUCUz/cSUSdpcjrEOb1xOSS56D79txBZ1wNEl1yBpWqiiVzT74XXwGXN+YVW1TRIHw9TM+kb1MJ1JQV59BkbKSvf2OwU6uV/WkEOFawBSOhjrrIgUYFeJODpry1kniyqW849B04E1oxvIbjMuhZZBlSf92Oq3TrvyrRH7/wtRUWCrTZbeI43i+wU0m5c64pabtoagU/cPs+Jma5/0GWRuy5SDW9Kx5+B99UjBtbyG/zDXsOn8vivUtsHlSY/Tt71r0kXchhmQ8BwIX5wvP7rC0/VRJB9clTq8TeecHZ0HkuBn0PdV0bEzM7Ogyo+IK9lRqh74yGJp4Y5u/2hcGfP6jeYGkBeO90l1I0nx5kvxdOkz/+iIBAuWZk/80W5aWaZvMY1n1p6rMvf27Fz9FBcZaJOFlGdkTffTkG8D+pLcN/mf8TH0O1aqnP+87JHs2c9YU8O3JukOzEOXTpw8JWrO8Qym//pn0mXFevujSzekU5s21GbCw2noYonEPb3bHX2s2A9GRgB",
+     "thinking": "",
+     "type": "thinking"
+    },
+    {
+     "id": "toolu_017UBfGC12t7hUPeLiQRXwiB",
+     "input": {
+      "sql": "select case when session_date < '2020-11-23' then 'pre' else 'post' end per, medium, device, count(*) n, round(avg(viewed_item::int),3) vr, round(avg(page_views),2) pv from sessions where landing_page='/Google+Redesign/Apparel' group by 1,2,3 having count(*)>150 order by 1 desc,4 desc",
+      "purpose": "Apparel landing view rate pre/post by medium and device"
+     },
+     "name": "run_sql",
+     "type": "tool_use",
+     "caller": {
+      "type": "direct"
+     }
+    },
+    {
+     "id": "toolu_01DZCpJS3D7khUe1fvMbp69v",
+     "input": {
+      "sql": "select medium, count(*) n, sum(case when landing_page='' then 1 else 0 end) blank, round(avg(case when landing_page='' then 1 else 0 end),3) blank_share from sessions group by 1 order by n desc",
+      "purpose": "blank landing page share by medium"
+     },
+     "name": "run_sql",
+     "type": "tool_use",
+     "caller": {
+      "type": "direct"
+     }
+    }
+   ],
+   "usage": {
+    "input": 2,
+    "output": 522,
+    "cache_write": 2113,
+    "cache_read": 6432
+   },
+   "cost_usd": 0.0223,
+   "latency_s": 5.26
+  },
+  {
+   "key": "e36838fc1ec88f6f",
+   "model": "claude-opus-5-5",
+   "content": [
+    {
+     "signature": "CAQSmggKEAgUGAI4AUIIdGhpbmtpbmcSDIhXHupC3/JxM2LHkBoMK7OHY/L5RRWu2Ry2IjC/l5sUfT8iAhjBcmx5Gx007xqDa/1IKIIutB3NTqx+BFQGa2hp8ORNxu7kira/C8wqtweKq/O0cIAm2gwGensphGFpd0enUfhVZczAIMOCCG4JhMHKtBGCwfR1Hzgg3yq/+9Ms5f9chxd148v9Pk69qu1GQb/RW1Gj9+gpoyHVFYF7p9y8OfDCP5rNRWlqLA8ozGusCfFqWbRX8ia8ykCTSzT1ZRNM4uuBbQkiQ+X0kzyiMKjpe4kHcLQJGIBKBnY0XZe09Z+gzTCv7LKitFt/Toh2ywicSnr+PAjIO1v3UZKDXq4H/+aH246aL2E3h+fzMsV9naxkVQvpPR/tDs+9St7+AjNUdHBE0FXhWkbbSozUuq0aHhvmKX5cQXrXL0ErB3nh4dAQAODmH32vI8NLCWSkbKJ3i9pl3TiTXE88lryrLjoq19d9Z/EvgFmMj5NmEbIWS9IpneDgHdSVN1chLftErEDvqZa1zbzt7aRvW6g92tyGn/elCUan3uw15RI7b9YSBY7HuBI7yjaMqYr6YQKx7f3YuiJamT8TY3lVQsKhpDBw/wuXZsI+Z8QDKh9Lg4h4iFGvj7ehBDIryVDCWyk2NkVO6+W2XDe1rSaguq5kNVpRJVHgNwujtRM/yc6yZpINVL55d0ya/B4VY1q9DuineEOGfAdk9dfuFhjRIKUGQimvpZo/eQ3UTZV+SpWNawXzWhp1mwto/rE2Sm4OvGSxFzeGFnKzqrMx2eF7ph5Edl3hgZRgRbnaerWguywCA+BQ1JvhG6AudhEa2l+FZef4s70A20EU6bM0pXm2MZ/8Fo5Ov9/+F1hFWShCokBwEs1Sl/n5EtboIuaZLnasvdrRLQrReqJrTRR77NcIzo2Jx95C2p1hLhT8U+4i2W6CSx3SYefV4puPRKyEOW2DPYqJz63504gKbde+3liJ/V30NQ00pNYnpdbYf2lL6YMR53oKndQazThvT9LKdpp8ZbPwyRLIb1KJHigEuKNjQCl2A28FgDGdCx2iqCAQTOkVhWiYxOOnLNIeQIRjL/tm0PZDb6XF9GQLA7QMBtM/DkmWWO8CwlG1o6nfAjSa3Q51tgueOa9ug7rfVM4QGOQ/GBILj0cniY2LWhgmuglJ/0ov+5yrUE5SWmja2zTNWVZuP0yE1/SSOnHp453HeE/zojl8G1UPRWDgev1G2SR4PNwxEjEsliVQLclHsydYyJ67BK1PCBtjwICwjWGf+9S5CgpMMJPep2emLFgRh/jr0S3j6U4v3tFyCWCo6XbeGj7fhmf7JI+BF5mNTnCnqi6HtQVaNp3H3ZF6ryYyOPkny25tJ4mGxqiQ7nMYAQ==",
+     "thinking": "",
+     "type": "thinking"
+    },
+    {
+     "id": "toolu_01KGf1SDJY3PQ6zczGAsz4sF",
+     "input": {
+      "sql": "select date_trunc('week', session_date) wk, count(*) n, round(avg(viewed_item::int),3) vr_all, round(avg(case when landing_page='/' then viewed_item::int end),3) vr_home, round(avg(case when landing_page<>'/Google+Redesign/Apparel' and landing_page<>'/Google+Redesign/Apparel/Google+Dino+Game+Tee' and landing_page is not null and landing_page<>'' then viewed_item::int end),3) vr_rest, sum(case when landing_page is null then 1 else 0 end) null_lp from sessions group by 1 order by 1",
+      "purpose": "weekly store view rate baseline and null landing pages"
+     },
+     "name": "run_sql",
+     "type": "tool_use",
+     "caller": {
+      "type": "direct"
+     }
+    }
+   ],
+   "usage": {
+    "input": 2,
+    "output": 420,
+    "cache_write": 1285,
+    "cache_read": 8545
+   },
+   "cost_usd": 0.01654,
+   "latency_s": 4.73
+  },
+  {
+   "key": "ff9944897e8f337f",
+   "model": "claude-opus-5-5",
+   "content": [
+    {
+     "signature": "CAQSuAsKEAgUGAI4AUIIdGhpbmtpbmcSDLxu8Q9Y9d3ZPAGlshoMM/Rj6piLjIJEO7dXIjCdDVvuLvHq/ehaMVnXca7MwxDFENhHU5beMFq69EmfDkP5Qh3HDTbsyQzjPwFNuV0q1QqzLRjMZir4yjgmvVojfERDhr0hupTLYlDjXkAk3Q7ZMsqABNWpSWx3SjS00lLspOVFa61lUTNCTOQ4Ssr04deY1XH0/0yGQXiEWM+erSf74eIXc815u7YokhpD8+TykDCdGITsT7WS5M1lbpRIhQExgr7ONDpQV5NETWAIM7T3GuaiHDi/9pTwHWL6JClxxYPK1rc8zI4hPVoQsFkcycXAKAIo7B1mp12do/g2glONwK2gT0wchcr9qTA6eqHSeXbygZl8YP+SQvNfs38pB5dLHzw9UlROCUwmWdy+nwnPcuJzZpBEHmfKkAxtoAjTx3DcRJLJ2PezVNJ+61roMFiW0ZEseCO7ZXhEmBmCS0q2RG/ZrjhETmfKBzM35Oe4F2iMwXFJQ53+EFEjbQ03oMnUiW7hq4eJwGBeXYgGJtRn/OX2em8btAUaa52AHncdPgzWpTdsODKYJVdyRt4ExnRRUnOFTiE+EJXAziwtjQ8y4TbXlfKrHr24PmzNPwG/zf6j6PgPfUqbU8zZS+kJfttY/211r8bx/mfGMfj5L6fk7jU3mReEq9jJRGRCdiunismnS/+Q6BzslUMNjTPkfL9MlS/ILDEMD9KVV3k1I/0lDW/qgjj6p6nBYbWKSmUFxZ7F8mk5ButWTGFbi5qth7/nEA5d3UsRYD1nfvYv7q075OTSNfM3Xr3Zrp1sIuXbwMhwBzB/oIFsRUGXYKsi5eCkRHz34tHneil2OlBh3Ya+gapFB3Q1Dz8qXaieaZ4hTyPZxSxHdt4WN2PpT3h3c/eMyalS2Je6Vqsj7GP7+sgWWEohMxwJp85EmZajOJ47JyvZaF5ePaPOYNa5I1H3hFl64pDde6AFSsyhIAhOjrt1a2ATQ/G3nxPS1KRKPuDrvGQ3s2WpuOhwuvxdPz1dxm2hICuiJJUT+Lsr5m/6BpnR3zR8yZWAjNL+VdWSLiagg2LFUfdf49FHkc5yI1u9/KCyk+r96D60xOFe6RRUR56r30c3P4uSxSBfpv6AA3tjDX6Z1gNGpvFBmjy6kjxyEHadqJwqUtqIdGs/0NS7wqbdliIR00hlj8r9Q2bBd8BOu/VjD2CbaT05+0hvYA+S9I4g2wljxxTFlP1hDrGsTWZ1j1/yonokLlqrZLuala/liLlfp7c6vyJTe09MpoKvFXOoN8LAC8awK72OYqM+c5Gs0TfEJp1PWuSY/rBP929MIi4mANjuIIVW+ElO/DO1+2oL+oyLyuDZaJz/IR+3h9dOJ6Tr3are81E+uy8WxDsDqZ5F7xaIJTwm1wpwQO8TEuSfH/juHQNMIZHap1EKlGRU5HOyU0Pluavc8Z3n7VZ8yxvjnplE+vfD6NHywH2uG+twiUBoEbZt0wjPanMkNrBKQaV4c2YF5I/B5qC0Xku/gkgMu/WMEy81ayqZycTUP3rJn7NIiiqhWJTnxfw8LaKz1TfVbk+lKgsGVpsZ5tP9OPAb2Pwpz/ZMYuMTT3nvopiP76VCVRKm5b7+RjxwhAvdJIlofPRNPO7FHQacLZmgBsS37F5WsHWgljdn70itB8M4TMSV+5UnJYAdpVHMzXFtA7iNNJFVROng9w/uRVwI0HfaRSZChF9/NB8Dzf85xhht9R1+icPprZUEdY0pbevyDuuP7YE0KTk2GliD/JDUjGDfo2lcAOsB3QaDzyPp+ZpbdLpqot/9drff/0pOk6znh4CH3RqiJJqYFLJjtu0pEUOBBPYwH65PNXjdDpd+ICpuBPv/ZRK5D8sw60VCJzZpyhphReqtAOJPYGE3Rb+cP0vajEOcexvEuKGVL/0Mb2zJqwx3iYIYAQ==",
+     "thinking": "",
+     "type": "thinking"
+    },
+    {
+     "id": "toolu_01LmJCkZdaFmWxmtRqCoZ4yT",
+     "input": {
+      "sql": "select medium, count(*) n, round(avg(page_views),2) pv, round(avg(engaged::int),3) eng, round(avg(viewed_item::int),3) vr, sum(purchased::int) purch from sessions where landing_page is null group by 1 order by n desc",
+      "purpose": "null landing page sessions by medium"
+     },
+     "name": "run_sql",
+     "type": "tool_use",
+     "caller": {
+      "type": "direct"
+     }
+    },
+    {
+     "id": "toolu_01XuYjZ5ed8gQWid94LKTEP2",
+     "input": {
+      "sql": "select (landing_page='/Google+Redesign/Apparel' and session_date>='2020-11-23') seg, count(*) n, round(avg(viewed_item::int),4) vr, sum(viewed_item::int) viewers, round(avg(purchased::int),4) conv, round(avg(case when viewed_item then added_to_cart::int end),3) atc_given_view from sessions where session_date>='2020-11-23' and landing_page is not null group by 1",
+      "purpose": "Apparel landing segment vs rest of store since Nov 23"
+     },
+     "name": "run_sql",
+     "type": "tool_use",
+     "caller": {
+      "type": "direct"
+     }
+    }
+   ],
+   "usage": {
+    "input": 2,
+    "output": 680,
+    "cache_write": 1033,
+    "cache_read": 9830
+   },
+   "cost_usd": 0.02074,
+   "latency_s": 8.96
+  },
+  {
+   "key": "e946e1401261f7bf",
+   "model": "claude-opus-5-5",
+   "content": [
+    {
+     "signature": "CAQSpggKEAgUGAI4AUIIdGhpbmtpbmcSDBQxj+z94zVnk0whIxoM6jpE2++R3Oh/85lkIjCMntERJE8nagg6NVMaaWbmEEt+3ZCQJFCjBXKRAsiZ1wAEE+wjaSedUIcReVLD4jcqwwd6zZqQvolscVb+egdn/B2y8PTxyovTdNZvtrmUCywqLqWNhgOjwjbx1vb2Qau3DkDWTZtBk44lansB1vuAZ2LulRI9+oiTa8ycXXm2SckUvWtPIYvqBSRMvdiKofCWZooZ0TEToK9lptoZbspk+WZx5eo/Soht3QJiG8Y0P8xx40NaJMo0DuYk+z9kviXEa+3vYYS1LQS2vpANQhlMX2vFCfY4rHl+4qmJQ5mzO9QN2+iIu2iL1coi6JF/v2lAAngJIV2kPC5c40zoOgeqSRbdk37XgwGqfLEm2Wv3yCkk7fgC82s/Z9KJeoCVFuSYz9VxvnCyX+3OM0S4WgRl/v2Qp/C6EITqcITeQQer1U+Cw8ialuPWKLVGGseedAnSpR9XKr7aZaOVytzEWhO8byP+nHFuaS0yFUmkSwYE+sf2ovQLgq79czFd6gXGVfCFbW2CHYTWnXxfuuHjS467/ayjNha1VZfVaV2bAJMxL80FWa5/U18Mi8SbWeKSy7i0md7ChBbPjQjHEXvDZ9J3rOoBo9H17y/RloQQfl+gKvI104g0WQhKT6KxUa49ltO6jcybjGNJ+llqQz2hAYnNYJfn0vnnbpGRWQ1ML5THrkTQA1GJK1AsDwO7CVGT7RX1gcGFY2fm6wSCB15qUfTk45BQjsUMk7sOIkvxEmrQ9NhJEFm9+O8E1WMhXXh1dcpi3UHeXAc8jhCvWDkDzFFoXVqqN7yyefIbasRHsCDJmdwHQHQ2nmIkE7BZ3+wdKz7TVRJ4bEz8RNqSQSE4diSiZj3RUUayYtmaQoB3TmwVn3v+xMS72gC8hrANL/y7gGKYuuWe0BrXQqrqgI1HjX6C4J5PmxJ+evT7j6fVIvVP83NF12540ezPQMq2GERnHOaNUhxl+bqZamjcc0d6DOnDyXdByX22RBX/15IIw8yW0v691Uep6TrwLafu3o6xyjj6m5UYr/4f1ZOVSB9du5xm4zCDBtci/rZTtAz/ZTnO0StR9fFwDfYYUAZCqEtUhq0Bn202/QFkjPsYMnS+hE+qDsxyLbjFkTBBtthJr487uU/kcWi6M4Wi/9LpsOnxnluDNAKRY8OUJotPNYsGU0VvIO6bIeXad3G7ijHJDaDqeIAZ5cvqt7/O09aFwREOihHUJJH+pkHOlDkOE39VBuGsoOyeC9X8OI9fXSnu1Ibjmrv72Fqvow7K1f0Kd5W4fUc2MC1IOuurif1HJA01IBTwctUdx0a4bL/s3npF+boCYDB8NWCYdser/exH2VvGxeAgKwHPKqsYAQ==",
+     "thinking": "",
+     "type": "thinking"
+    },
+    {
+     "id": "toolu_01X357nAi9tRrgLYVKiEotos",
+     "input": {
+      "title": "~26k sessions with no landing page and zero page views",
+      "evidence": [
+       {
+        "claim": "Sessions with blank/null landing page",
+        "value": 26446,
+        "query_id": "q4"
+       },
+       {
+        "claim": "Average page views for those sessions",
+        "value": 0,
+        "query_id": "q4"
+       },
+       {
+        "claim": "View-item rate on null-landing sessions (all mediums)",
+        "value": 0.012894,
+        "query_id": "q4"
+       },
+       {
+        "claim": "Null-landing sessions from referral (largest source)",
+        "value": 10503,
+        "query_id": "q9"
+       }
+      ],
+      "what_to_check": "Check whether these are hits without a page_view event (e.g. session_start only, consent-mode pings, or bots/self-referrals). Confirm the tag fires page_view on every page template and filter internal/bot referral traffic.",
+      "affects": "Inflates 'never viewed a product' counts for every source (especially referral and (data deleted)) and depresses store-wide session-to-view and conversion rates by ~7% of sessions."
+     },
+     "name": "flag_data_issue",
+     "type": "tool_use",
+     "caller": {
+      "type": "direct"
+     }
+    },
+    {
+     "id": "toolu_01V7xuamu2Ek83qYap5Pytui",
+     "input": {
+      "title": "Google Dino Game Tee product page: view_item mostly not firing and add-to-cart near zero",
+      "evidence": [
+       {
+        "claim": "Sessions landing on Dino Game Tee product page",
+        "value": 18449,
+        "query_id": "q4"
+       },
+       {
+        "claim": "Add-to-cart rate for those sessions",
+        "value": 0.00065,
+        "query_id": "q4"
+       },
+       {
+        "claim": "View-item rate on this product landing page in week of Dec 7 (should be near 100% for a product page)",
+        "value": 0.006,
+        "query_id": "q5"
+       },
+       {
+        "claim": "View-item rate week of Jan 25 after tracking seemingly restored",
+        "value": 0.895,
+        "query_id": "q5"
+       },
+       {
+        "claim": "Add-to-cart rate week of Jan 25 even with view_item firing",
+        "value": 0,
+        "query_id": "q5"
+       }
+      ],
+      "what_to_check": "Load the page: is the item in stock / is the add-to-cart button working? Check the view_item tag on this template between Nov 9 and Jan 18 (it fired ~1% of the time, then came back).",
+      "affects": "Any landing-page or source no-view analysis Nov 9 - Jan 18; this page alone accounts for ~16k sessions recorded as never viewing a product. It is a broken page/tracking, not a landing-page UX leak."
+     },
+     "name": "flag_data_issue",
+     "type": "tool_use",
+     "caller": {
+      "type": "direct"
+     }
+    }
+   ],
+   "usage": {
+    "input": 2,
+    "output": 1056,
+    "cache_write": 1097,
+    "cache_read": 10863
+   },
+   "cost_usd": 0.02879,
+   "latency_s": 11.3
+  },
+  {
+   "key": "16f728f7705e359c",
+   "model": "claude-opus-5-5",
+   "content": [
+    {
+     "id": "toolu_01VFSf26zZ1Dx9ZZtSU8oJ7H",
+     "input": {
+      "title": "Shoppers landing on the Apparel category page stopped clicking into products from late November",
+      "segment": "landing_page = '/Google+Redesign/Apparel' AND session_date >= '2020-11-23'",
+      "segment_label": "Apparel category landing page, Nov 23 onward (all sources)",
+      "step_from": "session",
+      "step_to": "viewed_item",
+      "evidence": [
+       {
+        "claim": "Sessions in segment",
+        "value": 37359,
+        "query_id": "q10"
+       },
+       {
+        "claim": "Segment view-item rate",
+        "value": 0.0769,
+        "query_id": "q10"
+       },
+       {
+        "claim": "Rest of store view-item rate same period",
+        "value": 0.2446,
+        "query_id": "q10"
+       },
+       {
+        "claim": "Apparel landing view rate week of Nov 16 (before drop)",
+        "value": 0.37,
+        "query_id": "q5"
+       },
+       {
+        "claim": "Apparel landing view rate week of Dec 21",
+        "value": 0.057,
+        "query_id": "q5"
+       },
+       {
+        "claim": "Post-drop view rate for google organic desktop landers (drop is the same in every source/device)",
+        "value": 0.078,
+        "query_id": "q6"
+       },
+       {
+        "claim": "Add-to-cart rate among segment sessions that did view a product",
+        "value": 0.197,
+        "query_id": "q10"
+       }
+      ],
+      "why": "Hypothesis: the Apparel page changed around Nov 23 (layout, product grid below the fold, a promo banner, or slow-loading tiles) when its traffic quadrupled. The drop is identical across organic, direct, referral, cpc, desktop and mobile, and pages per session fell from ~4.5 to ~2, so it is the page, not the source. Shoppers who do click a product add to cart at a near-normal rate. To confirm: diff the page version/deploy log around Nov 23, check that view_item fires on product clicks from this page, and review click maps.",
+      "fix": "Restore the pre-Nov 23 Apparel layout or put a product grid of best sellers above the fold with working links to product pages.",
+      "experiment": {
+       "change": "A/B test the current Apparel landing page against a version with a best-seller product grid above the fold (the pre-Nov 23 layout)",
+       "primary_metric": "Share of Apparel-landing sessions that view a product",
+       "guardrail": "Purchase conversion rate and revenue per session for Apparel landers",
+       "audience": "All sessions landing on /Google+Redesign/Apparel"
+      }
+     },
+     "name": "file_finding",
+     "type": "tool_use",
+     "caller": {
+      "type": "direct"
+     }
+    }
+   ],
+   "usage": {
+    "input": 2,
+    "output": 966,
+    "cache_write": 1151,
+    "cache_read": 11960
+   },
+   "cost_usd": 0.02747,
+   "latency_s": 9.86
+  },
+  {
+   "key": "71a0c34dcb303f1e",
+   "model": "claude-opus-5-5",
+   "content": [
+    {
+     "id": "toolu_018Xj9erykcWw71D4ZFta8PA",
+     "input": {
+      "answer": "Google organic sends the most shoppers who never look at a product: about 94k of its 120k sessions. That's because it sends the most traffic overall, not because it behaves worse. Only about 22% of its visitors view a product, and every major source lands between 20% and 25%, so changing sources won't fix this. The landing page is the problem. Since Nov 23, only 7.7% of the 37k sessions that landed on the Apparel category page viewed a product, against 24% across the rest of the store. Before that date the page was around 35%. The drop shows up in every source and on every device. That makes it worth fixing: we estimate about $29k over the period, or about $2.2k a week. The suggested test is to put a best-seller product grid above the fold. Two other problems are tracking or broken pages, not shopper behavior, and should be checked first. About 26k sessions have no landing page and zero page views. The Dino Game Tee product page (18k sessions) recorded product views on only about 1% of visits for most of the period, and almost nobody can add that tee to the cart."
+     },
+     "name": "finish",
+     "type": "tool_use",
+     "caller": {
+      "type": "direct"
+     }
+    }
+   ],
+   "usage": {
+    "input": 2,
+    "output": 383,
+    "cache_write": 1025,
+    "cache_read": 13111
+   },
+   "cost_usd": 0.01542,
+   "latency_s": 5.4
+  }
+ ]
+}

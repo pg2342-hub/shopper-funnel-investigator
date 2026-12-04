@@ -1,0 +1,617 @@
+{
+ "id": "Q2",
+ "run": 1,
+ "result": {
+  "question": "Conversion fell after Christmas. Is that just the season, or did something in the funnel break?",
+  "answer": "Most of the drop is seasonal. I found no new break in the checkout funnel, but one product page looks broken since Jan 18 and needs checking. Conversion went from about 1.7\u20131.8% before Christmas to about 0.9% after it, and it fell about the same amount on every device, every traffic source, every major country, and for both new and returning shoppers. Fewer shoppers looked at products (about 25% of sessions down to about 15%) and fewer went from viewing to checkout. Shoppers who did start checkout still finished it at the same rate as before. Conversion was coming back by the week of Jan 18 (about 1.2\u20131.4%). The page that looks broken is the Google Dino Game Tee landing page: since Jan 18 it recorded 1,928 sessions that viewed an item but only 3 add-to-carts (0.16%, against 21% for other landing pages), so someone should check the add-to-cart button and its tracking tag. Also, add-to-cart wasn't tracked at all before Nov 16, so don't use early November as a baseline for the cart step.",
+  "findings": [],
+  "issues": [
+   {
+    "issue": {
+     "title": "Dino Game Tee landing page: shoppers view the item but almost nobody can add it to cart since Jan 18",
+     "evidence": [
+      {
+       "claim": "Sessions landing on /Google+Redesign/Apparel/Google+Dino+Game+Tee since Jan 18 that viewed an item",
+       "value": 1928,
+       "query_id": "q8"
+      },
+      {
+       "claim": "Of those, add-to-cart events recorded",
+       "value": 3,
+       "query_id": "q8"
+      },
+      {
+       "claim": "View-to-cart rate on that landing page since Jan 18",
+       "value": 0.001556,
+       "query_id": "q8"
+      },
+      {
+       "claim": "View-to-cart rate for all other landing pages since Jan 18",
+       "value": 0.213871,
+       "query_id": "q8"
+      },
+      {
+       "claim": "Item views from this landing page in week of Jan 18 (vs 22 the week before)",
+       "value": 876,
+       "query_id": "q6"
+      }
+     ],
+     "what_to_check": "Load the Dino Game Tee product page on desktop and mobile. Check that the add-to-cart button works (size/variant selector, stock status) and that the add_to_cart tag fires. Also check what changed around Jan 18: view_item events from this page jumped from about 20 a week to about 900, which points to a page or tag deploy, or a duplicate view_item firing.",
+     "affects": "Late-January view-to-cart and conversion rates, mainly for new users (their view-to-cart rate fell to 13.5% in late Jan). Any leak measured at viewed_item to added_to_cart after Jan 18 is distorted by this page."
+    },
+    "ok": true
+   },
+   {
+    "issue": {
+     "title": "add_to_cart was not tracked before Nov 16",
+     "evidence": [
+      {
+       "claim": "Sessions before Nov 16",
+       "value": 50124,
+       "query_id": "q9"
+      },
+      {
+       "claim": "add_to_cart flags recorded before Nov 16",
+       "value": 1,
+       "query_id": "q9"
+      },
+      {
+       "claim": "Purchases recorded before Nov 16 (so carts did exist)",
+       "value": 603,
+       "query_id": "q9"
+      }
+     ],
+     "what_to_check": "Confirm when the add_to_cart tag went live. Leave pre-Nov 16 data out of any cart-step comparison.",
+     "affects": "Any cart-rate baseline that includes early November, and full-period view-to-cart or cart-to-checkout rates."
+    },
+    "ok": true
+   }
+  ],
+  "rejected": [],
+  "queries": 11,
+  "transcript": [
+   {
+    "tool": "run_sql",
+    "input": {
+     "sql": "select date_trunc('week', session_date) wk, count(*) n, avg(viewed_item::int) vi, avg(added_to_cart::int) atc, avg(began_checkout::int) bc, avg(added_shipping::int) sh, avg(added_payment::int) pay, avg(purchased::int) pur from sessions group by 1 order by 1",
+     "purpose": "weekly funnel"
+    },
+    "output": "q1: 14 row(s)\nwk | n | vi | atc | bc | sh | pay | pur\n2020-10-26T00:00:00 | 2625 | 0.204571 | 0.000381 | 0.03619 | 0.03619 | 0.011048 | 0.004952\n2020-11-02T00:00:00 | 24991 | 0.22116 | 0.0 | 0.035373 | 0.035333 | 0.015486 | 0.009964\n2020-11-09T00:00:00 | 22508 | 0.24729 | 0.0 | 0.046295 | 0.046295 | 0.023369 | 0.01515\n2020-11-16T00:00:00 | 25914 | 0.255538 | 0.020491 | 0.040364 | 0.040364 | 0.021687 | 0.014432\n2020-11-23T00:00:00 | 27780 | 0.234089 | 0.044744 | 0.046004 | 0.045968 | 0.025882 | 0.018539\n2020-11-30T00:00:00 | 31088 | 0.250322 | 0.084245 | 0.045645 | 0.045645 | 0.026602 | 0.018978\n2020-12-07T00:00:00 | 38729 | 0.21227 | 0.070128 | 0.040848 | 0.040848 | 0.026104 | 0.019933\n2020-12-14T00:00:00 | 33411 | 0.211876 | 0.062644 | 0.030379 | 0.030409 | 0.022478 | 0.016432\n2020-12-21T00:00:00 | 22083 | 0.186342 | 0.044604 | 0.018838 | 0.018838 | 0.013947 | 0.010551\n2020-12-28T00:00:00 | 20444 | 0.152172 | 0.032039 | 0.012767 | 0.012767 | 0.009343 | 0.00675\n2021-01-04T00:00:00 | 29029 | 0.152813 | 0.03307 | 0.011885 | 0.011885 | 0.007889 | 0.005581\n2021-01-11T00:00:00 | 27707 | 0.175046 | 0.039304 | 0.016566 | 0.016566 | 0.01191 | 0.008193\n2021-01-18T00:00:00 | 27478 | 0.235971 | 0.043962 | 0.024893 | 0.024893 | 0.018851 | 0.013647\n2021-01-25T00:00:00 | 26342 | 0.234872 | 0.041303 | 0.022018 | 0.022018 | 0.01621 | 0.011768",
+    "error": false
+   },
+   {
+    "tool": "run_sql",
+    "input": {
+     "sql": "select device, case when session_date>='2020-12-25' then 'post' else 'pre' end p, count(*) n, avg(purchased::int) cr, sum(began_checkout::int)*1.0/nullif(sum(viewed_item::int),0) v2c, sum(added_payment::int)*1.0/nullif(sum(began_checkout::int),0) c2p, sum(purchased::int)*1.0/nullif(sum(added_payment::int),0) p2b from sessions where session_date>='2020-11-16' group by 1,2 order by 1,2",
+     "purpose": "device pre/post christmas"
+    },
+    "output": "q2: 6 row(s)\ndevice | p | n | cr | v2c | c2p | p2b\ndesktop | post | 80633 | 0.008644 | 0.09141 | 0.718077 | 0.696304\ndesktop | pre | 99292 | 0.017101 | 0.166863 | 0.611213 | 0.727818\nmobile | post | 55222 | 0.00967 | 0.094287 | 0.742068 | 0.736552\nmobile | pre | 67970 | 0.017979 | 0.174104 | 0.623328 | 0.728248\ntablet | post | 3143 | 0.010818 | 0.090909 | 0.775862 | 0.755556\ntablet | pre | 3745 | 0.016021 | 0.183064 | 0.619048 | 0.659341",
+    "error": false
+   },
+   {
+    "tool": "run_sql",
+    "input": {
+     "sql": "select medium, case when session_date>='2020-12-25' then 'post' else 'pre' end p, count(*) n, avg(purchased::int) cr, sum(began_checkout::int)*1.0/nullif(sum(viewed_item::int),0) v2c, sum(added_payment::int)*1.0/nullif(sum(began_checkout::int),0) c2p, sum(purchased::int)*1.0/nullif(sum(added_payment::int),0) p2b from sessions where session_date>='2020-11-16' group by 1,2 order by 1,2",
+     "purpose": "medium pre/post"
+    },
+    "output": "q3: 16 row(s)\nmedium | p | n | cr | v2c | c2p | p2b\n(data deleted) | post | 5918 | 0.021967 | 0.159028 | 0.803493 | 0.706522\n(data deleted) | pre | 8981 | 0.037301 | 0.230277 | 0.807407 | 0.768349\n(none) | post | 29033 | 0.007578 | 0.08395 | 0.705336 | 0.723684\n(none) | pre | 36299 | 0.013885 | 0.158641 | 0.549804 | 0.718973\n<Other> | post | 18960 | 0.005485 | 0.067896 | 0.656109 | 0.717241\n<Other> | pre | 23149 | 0.010627 | 0.144933 | 0.478814 | 0.725664\naffiliate | post | 307 | 0.006515 | 0.181818 | 0.333333 | 1.0\naffiliate | pre | 149 | 0.0 | 0.28 | 0.428571 | 0.0\ncpc | post | 5677 | 0.006165 | 0.063072 | 0.806452 | 0.7\ncpc | pre | 6951 | 0.009495 | 0.134349 | 0.458763 | 0.741573\nemail | post | 46 | 0.021739 | 0.076923 | 0.5 | 1.0\nemail | pre | 42 | 0.309524 | 0.454545 | 0.866667 | 1.0\norganic | post | 52973 | 0.007683 | 0.082141 | 0.702607 | 0.686341\norganic | pre | 60581 | 0.015748 | 0.162489 | 0.593339 | 0.704579\nreferral | post | 26084 | 0.014032 | 0.124216 | 0.776025 | 0.743902\nreferral | pre | 34855 | 0.024731 | 0.196349 | 0.713761 | 0.738646",
+    "error": false
+   },
+   {
+    "tool": "run_sql",
+    "input": {
+     "sql": "select landing_page, count(*) n, sum(case when session_date>='2020-12-25' then 1 else 0 end) n_post, avg(case when session_date<'2020-12-25' then viewed_item::int end) vi_pre, avg(case when session_date>='2020-12-25' then viewed_item::int end) vi_post, sum(case when session_date<'2020-12-25' then added_to_cart::int end)*1.0/nullif(sum(case when session_date<'2020-12-25' then viewed_item::int end),0) atc_pre, sum(case when session_date>='2020-12-25' then added_to_cart::int end)*1.0/nullif(sum(case when session_date>='2020-12-25' then viewed_item::int end),0) atc_post, avg(case when session_date<'2020-12-25' then purchased::int end) cr_pre, avg(case when session_date>='2020-12-25' then purchased::int end) cr_post from sessions where session_date>='2020-11-23' group by 1 order by n desc limit 15",
+     "purpose": "landing page pre/post"
+    },
+    "output": "q4: 15 row(s)\nlanding_page | n | n_post | vi_pre | vi_post | atc_pre | atc_post | cr_pre | cr_post\n/ | 113449 | 54696 | 0.247392 | 0.169391 | 0.405573 | 0.316676 | 0.023897 | 0.013621\n/Google+Redesign/Apparel | 37359 | 21610 | 0.090164 | 0.067191 | 0.220423 | 0.174931 | 0.004381 | 0.001388\n | 19301 | 8127 | 0.014587 | 0.012182 | 0.128834 | 0.191919 | 0.0 | 0.0\n/Google+Redesign/Shop+by+Brand/YouTube | 18585 | 8749 | 0.209943 | 0.174306 | 0.17385 | 0.161967 | 0.003152 | 0.001257\n/Google+Redesign/Apparel/Google+Dino+Game+Tee | 17835 | 8436 | 0.01032 | 0.236605 | 0.072165 | 0.002505 | 0.000213 | 0.0\n/store.html | 12958 | 6796 | 0.108406 | 0.074014 | 0.258982 | 0.200795 | 0.013794 | 0.006033\n/Google+Redesign/Apparel/Mens/Mens+T+Shirts | 5252 | 2723 | 0.365757 | 0.351083 | 0.268108 | 0.210251 | 0.010281 | 0.005876\n/Google+Redesign/Lifestyle/Drinkware | 3694 | 2158 | 0.135417 | 0.089435 | 0.293269 | 0.170984 | 0.018229 | 0.003707\n/signin.html | 3037 | 1161 | 0.195096 | 0.158484 | 0.333333 | 0.413043 | 0.035714 | 0.031869\n/basket.html | 3005 | 1495 | 0.353642 | 0.366555 | 0.655431 | 0.385036 | 0.141722 | 0.06689\n/Google+Redesign/Apparel/Mens | 2922 | 1213 | 0.428321 | 0.403133 | 0.301913 | 0.267894 | 0.053248 | 0.023908\n/Google+Redesign/Shop+by+Brand/Google | 2667 | 1037 | 0.518405 | 0.486982 | 0.357396 | 0.29505 | 0.065031 | 0.029894\n/Google+Redesign/Lifestyle/Bags | 2622 | 1546 | 0.194238 | 0.10608 | 0.172249 | 0.158537 | 0.005576 | 0.003234\n/Google+Redesign/Apparel/YouTube+Icon+Hoodie+Black | 2022 | 908 | 0.039497 | 0.046256 | 0.159091 | 0.214286 | 0.003591 | 0.0\n/store-policies/frequently-asked-questions/ | 2006 | 782 | 0.034314 | 0.021739 | 0.285714 | 0.235294 | 0.003268 | 0.0",
+    "error": false
+   },
+   {
+    "tool": "run_sql",
+    "input": {
+     "sql": "select case when session_date>='2020-12-25' then 'post' else 'pre' end p, count(*) n, sum(began_checkout::int) bc, sum((began_checkout and not added_to_cart)::int) bc_no_atc, sum((purchased and not began_checkout)::int) pur_no_bc, sum((added_shipping <> began_checkout)::int) ship_ne_bc, sum((purchased and not added_payment)::int) pur_no_pay from sessions where session_date>='2020-11-16' group by 1",
+     "purpose": "step consistency pre/post"
+    },
+    "output": "q5: 2 row(s)\np | n | bc | bc_no_atc | pur_no_bc | ship_ne_bc | pur_no_pay\npost | 138998 | 2429 | 687 | 0 | 0 | 0\npre | 171007 | 6656 | 2438 | 1 | 2 | 1",
+    "error": false
+   },
+   {
+    "tool": "run_sql",
+    "input": {
+     "sql": "select date_trunc('week', session_date) wk, count(*) n, sum(viewed_item::int) vi, sum(added_to_cart::int) atc, sum(purchased::int) pur from sessions where landing_page='/Google+Redesign/Apparel/Google+Dino+Game+Tee' group by 1 order by 1",
+     "purpose": "dino tee landing weekly"
+    },
+    "output": "q6: 14 row(s)\nwk | n | vi | atc | pur\n2020-10-26T00:00:00 | 14 | 13 | 0 | 0\n2020-11-02T00:00:00 | 143 | 62 | 0 | 1\n2020-11-09T00:00:00 | 202 | 14 | 0 | 0\n2020-11-16T00:00:00 | 255 | 14 | 0 | 1\n2020-11-23T00:00:00 | 226 | 7 | 0 | 1\n2020-11-30T00:00:00 | 1093 | 18 | 3 | 1\n2020-12-07T00:00:00 | 3341 | 21 | 2 | 0\n2020-12-14T00:00:00 | 3434 | 40 | 2 | 0\n2020-12-21T00:00:00 | 1810 | 27 | 0 | 0\n2020-12-28T00:00:00 | 1160 | 16 | 0 | 0\n2021-01-04T00:00:00 | 1919 | 14 | 1 | 0\n2021-01-11T00:00:00 | 1880 | 22 | 1 | 0\n2021-01-18T00:00:00 | 1796 | 876 | 3 | 0\n2021-01-25T00:00:00 | 1176 | 1052 | 0 | 0",
+    "error": false
+   },
+   {
+    "tool": "run_sql",
+    "input": {
+     "sql": "select date_trunc('week', s.session_date) wk, i.event_name, count(*) n from items i join sessions s using(session_id) where i.item_name ilike '%dino%' group by 1,2 order by 1,2",
+     "purpose": "dino item events weekly"
+    },
+    "output": "q7: 49 row(s)\nwk | event_name | n\n2020-10-26T00:00:00 | purchase | 1\n2020-10-26T00:00:00 | view_item | 13\n2020-11-02T00:00:00 | purchase | 5\n2020-11-02T00:00:00 | view_item | 164\n2020-11-09T00:00:00 | purchase | 9\n2020-11-09T00:00:00 | view_item | 251\n2020-11-16T00:00:00 | add_to_cart | 16\n2020-11-16T00:00:00 | purchase | 13\n2020-11-16T00:00:00 | view_item | 717\n2020-11-23T00:00:00 | add_to_cart | 265\n2020-11-23T00:00:00 | begin_checkout | 20\n2020-11-23T00:00:00 | purchase | 10\n2020-11-23T00:00:00 | view_item | 1402\n2020-11-30T00:00:00 | add_to_cart | 146\n2020-11-30T00:00:00 | begin_checkout | 24\n2020-11-30T00:00:00 | purchase | 16\n2020-11-30T00:00:00 | view_item | 533\n2020-12-07T00:00:00 | add_to_cart | 124\n2020-12-07T00:00:00 | begin_checkout | 44\n2020-12-07T00:00:00 | purchase | 29\n2020-12-07T00:00:00 | view_item | 469\n2020-12-14T00:00:00 | add_to_cart | 98\n2020-12-14T00:00:00 | begin_checkout | 26\n2020-12-14T00:00:00 | purchase | 15\n2020-12-14T00:00:00 | view_item | 426\n2020-12-21T00:00:00 | add_to_cart | 73\n2020-12-21T00:00:00 | begin_checkout | 8\n2020-12-21T00:00:00 | purchase | 3\n2020-12-21T00:00:00 | view_item | 269\n2020-12-28T00:00:00 | add_to_cart | 73\n2020-12-28T00:00:00 | begin_checkout | 9\n2020-12-28T00:00:00 | purchase | 4\n2020-12-28T00:00:00 | view_item | 297\n2021-01-04T00:00:00 | add_to_cart | 133\n2021-01-04T00:00:00 | begin_checkout | 10\n2021-01-04T00:00:00 | purchase | 6\n2021-01-04T00:00:00 | view_item | 597\n2021-01-11T00:00:00 | add_to_cart | 298\n2021-01-11T00:00:00 | begin_checkout | 11\n2021-01-11T00:00:00 | purchase | 7\n2021-01-11T00:00:00 | view_item | 1152\n2021-01-18T00:00:00 | add_to_cart | 206\n2021-01-18T00:00:00 | begin_checkout | 42\n2021-01-18T00:00:00 | purchase | 29\n2021-01-18T00:00:00 | view_item | 1018\n2021-01-25T00:00:00 | add_to_cart | 209\n2021-01-25T00:00:00 | begin_checkout | 8\n2021-01-25T00:00:00 | purchase | 5\n2021-01-25T00:00:00 | view_item | 944",
+    "error": false
+   },
+   {
+    "tool": "run_sql",
+    "input": {
+     "sql": "select (landing_page='/Google+Redesign/Apparel/Google+Dino+Game+Tee') dino, count(*) n, sum(viewed_item::int) vi, sum(added_to_cart::int) atc, sum(added_to_cart::int)*1.0/sum(viewed_item::int) atc_rate from sessions where session_date>='2021-01-18' group by 1",
+     "purpose": "dino landing view->cart since Jan 18 vs rest"
+    },
+    "output": "q8: 3 row(s)\ndino | n | vi | atc | atc_rate\nFalse | 47232 | 10684 | 2285 | 0.213871\nTrue | 2972 | 1928 | 3 | 0.001556\n | 3616 | 59 | 8 | 0.135593",
+    "error": false
+   },
+   {
+    "tool": "run_sql",
+    "input": {
+     "sql": "select case when session_date<'2020-11-16' then 'before_nov16' else 'after' end p, count(*) n, sum(added_to_cart::int) atc, sum(began_checkout::int) bc, sum(purchased::int) pur from sessions group by 1",
+     "purpose": "add_to_cart missing early Nov"
+    },
+    "output": "q9: 2 row(s)\np | n | atc | bc | pur\nafter | 310005 | 15187 | 9085 | 4245\nbefore_nov16 | 50124 | 1 | 2021 | 603",
+    "error": false
+   },
+   {
+    "tool": "run_sql",
+    "input": {
+     "sql": "select (session_number=1) new_user, case when session_date between '2020-12-01' and '2020-12-24' then 'dec' when session_date between '2020-12-26' and '2021-01-17' then 'trough' when session_date>='2021-01-18' then 'late_jan' end p, count(*) n, avg(viewed_item::int) vi, sum(added_to_cart::int)*1.0/nullif(sum(viewed_item::int),0) v2a, sum(began_checkout::int)*1.0/nullif(sum(added_to_cart::int),0) a2c, sum(purchased::int)*1.0/nullif(sum(began_checkout::int),0) c2p, avg(purchased::int) cr from sessions where session_date>='2020-12-01' and session_date<>'2020-12-25' group by 1,2 order by 1,2",
+     "purpose": "new vs returning across periods, step rates"
+    },
+    "output": "q10: 6 row(s)\nnew_user | p | n | vi | v2a | a2c | c2p | cr\nFalse | dec | 31376 | 0.275816 | 0.374624 | 0.623381 | 0.628897 | 0.040509\nFalse | late_jan | 14067 | 0.258975 | 0.294537 | 0.660764 | 0.630465 | 0.031776\nFalse | trough | 17664 | 0.213542 | 0.317869 | 0.481234 | 0.570191 | 0.018625\nTrue | dec | 81354 | 0.198761 | 0.277613 | 0.461127 | 0.335266 | 0.008531\nTrue | late_jan | 39753 | 0.227102 | 0.135467 | 0.453802 | 0.428829 | 0.005987\nTrue | trough | 64869 | 0.145617 | 0.177747 | 0.328767 | 0.423913 | 0.003607",
+    "error": false
+   },
+   {
+    "tool": "run_sql",
+    "input": {
+     "sql": "select country, count(*) n, avg(case when session_date between '2020-12-01' and '2020-12-24' then purchased::int end) cr_dec, avg(case when session_date between '2020-12-26' and '2021-01-17' then purchased::int end) cr_trough, avg(case when session_date>='2021-01-18' then purchased::int end) cr_latejan from sessions where session_date>='2020-12-01' group by 1 order by n desc limit 8",
+     "purpose": "country cr by period"
+    },
+    "output": "q11: 8 row(s)\ncountry | n | cr_dec | cr_trough | cr_latejan\nUnited States | 110506 | 0.017264 | 0.006819 | 0.012126\nIndia | 23523 | 0.020011 | 0.005449 | 0.009545\nCanada | 18811 | 0.016923 | 0.009149 | 0.013247\nUnited Kingdom | 7882 | 0.01954 | 0.009749 | 0.009146\nFrance | 5015 | 0.017644 | 0.006716 | 0.011374\nSpain | 4567 | 0.019124 | 0.009415 | 0.016268\nChina | 4479 | 0.018111 | 0.006152 | 0.012917\nGermany | 4450 | 0.01952 | 0.0079 | 0.006749",
+    "error": false
+   },
+   {
+    "tool": "flag_data_issue",
+    "input": {
+     "title": "Dino Game Tee landing page: shoppers view the item but almost nobody can add it to cart since Jan 18",
+     "evidence": [
+      {
+       "claim": "Sessions landing on /Google+Redesign/Apparel/Google+Dino+Game+Tee since Jan 18 that viewed an item",
+       "value": 1928,
+       "query_id": "q8"
+      },
+      {
+       "claim": "Of those, add-to-cart events recorded",
+       "value": 3,
+       "query_id": "q8"
+      },
+      {
+       "claim": "View-to-cart rate on that landing page since Jan 18",
+       "value": 0.001556,
+       "query_id": "q8"
+      },
+      {
+       "claim": "View-to-cart rate for all other landing pages since Jan 18",
+       "value": 0.213871,
+       "query_id": "q8"
+      },
+      {
+       "claim": "Item views from this landing page in week of Jan 18 (vs 22 the week before)",
+       "value": 876,
+       "query_id": "q6"
+      }
+     ],
+     "what_to_check": "Load the Dino Game Tee product page on desktop and mobile. Check that the add-to-cart button works (size/variant selector, stock status) and that the add_to_cart tag fires. Also check what changed around Jan 18: view_item events from this page jumped from about 20 a week to about 900, which points to a page or tag deploy, or a duplicate view_item firing.",
+     "affects": "Late-January view-to-cart and conversion rates, mainly for new users (their view-to-cart rate fell to 13.5% in late Jan). Any leak measured at viewed_item to added_to_cart after Jan 18 is distorted by this page."
+    },
+    "output": "accepted",
+    "error": false
+   },
+   {
+    "tool": "flag_data_issue",
+    "input": {
+     "title": "add_to_cart was not tracked before Nov 16",
+     "evidence": [
+      {
+       "claim": "Sessions before Nov 16",
+       "value": 50124,
+       "query_id": "q9"
+      },
+      {
+       "claim": "add_to_cart flags recorded before Nov 16",
+       "value": 1,
+       "query_id": "q9"
+      },
+      {
+       "claim": "Purchases recorded before Nov 16 (so carts did exist)",
+       "value": 603,
+       "query_id": "q9"
+      }
+     ],
+     "what_to_check": "Confirm when the add_to_cart tag went live. Leave pre-Nov 16 data out of any cart-step comparison.",
+     "affects": "Any cart-rate baseline that includes early November, and full-period view-to-cart or cart-to-checkout rates."
+    },
+    "output": "accepted",
+    "error": false
+   },
+   {
+    "tool": "finish",
+    "input": {
+     "answer": "Most of the drop is seasonal. I found no new break in the checkout funnel, but one product page looks broken since Jan 18 and needs checking. Conversion went from about 1.7\u20131.8% before Christmas to about 0.9% after it, and it fell about the same amount on every device, every traffic source, every major country, and for both new and returning shoppers. Fewer shoppers looked at products (about 25% of sessions down to about 15%) and fewer went from viewing to checkout. Shoppers who did start checkout still finished it at the same rate as before. Conversion was coming back by the week of Jan 18 (about 1.2\u20131.4%). The page that looks broken is the Google Dino Game Tee landing page: since Jan 18 it recorded 1,928 sessions that viewed an item but only 3 add-to-carts (0.16%, against 21% for other landing pages), so someone should check the add-to-cart button and its tracking tag. Also, add-to-cart wasn't tracked at all before Nov 16, so don't use early November as a baseline for the cart step."
+    },
+    "output": "done",
+    "error": false
+   }
+  ]
+ },
+ "usage": {
+  "turns": 8,
+  "cost_usd": 0.1568,
+  "latency_s": 52.0,
+  "input_tokens": 18,
+  "cache_read_tokens": 51992,
+  "output_tokens": 4791,
+  "model": "claude-opus-5-5"
+ },
+ "turns": [
+  {
+   "key": "e0172ef634032310",
+   "model": "claude-opus-5-5",
+   "content": [
+    {
+     "signature": "CAQS6AQKEAgUGAI4AUIIdGhpbmtpbmcSDMaEWejPr6C6hM8W1RoMoEYrfXnYG7zyvimKIjCUgHKh5qfWkt4aQ3qIwPo8caT6l0juS2QtKwphRgLh6Qq2MByVi1PF3RU4abxZR08qhQShEIztjn1Y4HiFn4O3VEo/SzbSWZTQqVSLL36szSp8u4LnD3OYs7c4xZ+ImHowVtO6gq43as3Gf+eKgcJ9gEGJWf49uKRS88QDx7tBiqRYvoB6iITcMgNtgBt8srXgOViSlyrViWbxNwsuAAz47/20pTgpKpCJqpwqNjYQLWtiEPx3LheSAZ8ygUPK7cP8ZRZ/P26aBN3T1+4XqKhnenzbS1nQUr76aoi2TIRDVR/CuRiEOtRrHQBdWrTiTiXdK5Ns1RbkC/7U8VKd+dqOWntXVM4DvliXQOk56WLmdoPOlopl+Z5Y8eeEnUJc/7h6mSNMMnVXNuZr0f7SAQmXbCtoq6Dkx346vX33jmFXQcz5UFdYqFlrFqVemJEIEoxvXJ+OexshC3B3oB8h4f9HMqNND46MFAknXEeKVDQY9N9J+psNr/yeu1ivK9FkJvq7UDFCT7MtKGVhWFZQbAgNbOeoojWrUGER0SPALxrTZuSd16uuTJAUsNDrPKPeHOMNZaqG0avNmosB33qZI1DCRAqpZQNDPyMdEwGTpZKwco0EDHeR/o7GPQYb/af82hK011Wu6ezvNinyamv3xRREcYMKkqnlknIrJVGQrVQnkoVV7mzLxFlvYKPAdvjlFyirl/HI+elcnYY8w1Vbj819XZHkZUXajzPMSAOabBLIO8qeKJz8pvbwGAE=",
+     "thinking": "",
+     "type": "thinking"
+    },
+    {
+     "id": "toolu_01VhBWFVbruzEah5j2gNrcPJ",
+     "input": {
+      "sql": "select date_trunc('week', session_date) wk, count(*) n, avg(viewed_item::int) vi, avg(added_to_cart::int) atc, avg(began_checkout::int) bc, avg(added_shipping::int) sh, avg(added_payment::int) pay, avg(purchased::int) pur from sessions group by 1 order by 1",
+      "purpose": "weekly funnel"
+     },
+     "name": "run_sql",
+     "type": "tool_use",
+     "caller": {
+      "type": "direct"
+     }
+    }
+   ],
+   "usage": {
+    "input": 4,
+    "output": 203,
+    "cache_write": 106,
+    "cache_read": 2506
+   },
+   "cost_usd": 0.00511,
+   "latency_s": 3.25
+  },
+  {
+   "key": "71cfef835a058e25",
+   "model": "claude-opus-5-5",
+   "content": [
+    {
+     "signature": "CAQSywYKEAgUGAI4AUIIdGhpbmtpbmcSDCwSzkEC+hPO2H+GsRoMq0pyGd9IRoIRt7zrIjB9C9fyBx6ieOZ7YNSyNme+dFWh/7cvakurv4j3cOHD76xquIFY2vhy7lkOOqG5F4cq6AXfOlMYceSiHXAj8LmHBKW6EgkH/52rlMjmu/P/2YgFaML3a4J3MnfRAWjXvG8FZvEt/nkZtsVvyRXz/IGpdxJCqRZ5D6/yzYMFcPqjzrV3elNzge7X/bSMAD5qAIfkdGFv+VwHt8ZQmbjVGPbXgzq7O4x4jePDc4pAotZvtyjWKv81e4UaxGbbiTSfGQki7fkYM2apwy9nu1vreqzYhDQRJkKg6uPvQmEHyPqHi3rUNQXjDaluBMcaTTeC/W3UkCaR1enDNBfwf7IpFz9kv/iAbF1txVwRyNH9SQPVTKuED5qa4IwrdKQq7r3NsT8+hxLpnNjDaP8jCHGOeRVmFTKuXhQ1tcyEPMXt9Bs6ukQXfr6c+dOsLvJfpxNGePNA5WZWqPEbt5rB6hH3gm4jTzXNRHf3qx2nuSzh/wwhSO66UAydD3QtNIYmEEnU178kSAOmikpTznpUtjrB1r8W0g+Lr9CRRZYxs/mCy0mLPQt/id3feooQeBDsm+y4UOpM0P0oDUwdQ+FQeflI0nuxRwcvEBv9SwNYGOwA4CF4bBo8IPFFaiAFN3hWn0Re1aPDI3n+d5xLjCzFe42WZWkU2CnoGPLbkT+0CFquYXGvustOB15Xci9lzOfVqugu6gemsfpWLHUWCE+7zxLEAx3IrwaRZUeiuFiBZaA9O0WWB5SDFqFVBBByqOYZ2BG2Va343l3w2PjttY/5FQXaL+wlAslhURyt/bGAoDtQQN05BMVOc7f2Jtr5Wkg9k2gGOsFZ5QpjcG852UzIEciRIqp/tlKZ4CGWlqQrQyL2QPgfOaIHQmgwVo32C0ScOmBqnEwXR8t0dX1zcdNdl2NEvW7+kN4cRyV8hox487HOPYsoegeSRoYtJCIbLWNbj+WSiItCtSsAQXC6+AdUn3j0J34O/oqrckCBA3q4Vx7+gBrABSxv6re72SLlJs3cJ44RJOZDv0hEdrVavFquwiPrE5nrClK6vd36YpWpGxwYAQ==",
+     "thinking": "",
+     "type": "thinking"
+    },
+    {
+     "id": "toolu_01DnMuymibwzDFCai24Aq8xV",
+     "input": {
+      "sql": "select device, case when session_date>='2020-12-25' then 'post' else 'pre' end p, count(*) n, avg(purchased::int) cr, sum(began_checkout::int)*1.0/nullif(sum(viewed_item::int),0) v2c, sum(added_payment::int)*1.0/nullif(sum(began_checkout::int),0) c2p, sum(purchased::int)*1.0/nullif(sum(added_payment::int),0) p2b from sessions where session_date>='2020-11-16' group by 1,2 order by 1,2",
+      "purpose": "device pre/post christmas"
+     },
+     "name": "run_sql",
+     "type": "tool_use",
+     "caller": {
+      "type": "direct"
+     }
+    },
+    {
+     "id": "toolu_01PhAsssDijMMyib48cG5ShM",
+     "input": {
+      "sql": "select medium, case when session_date>='2020-12-25' then 'post' else 'pre' end p, count(*) n, avg(purchased::int) cr, sum(began_checkout::int)*1.0/nullif(sum(viewed_item::int),0) v2c, sum(added_payment::int)*1.0/nullif(sum(began_checkout::int),0) c2p, sum(purchased::int)*1.0/nullif(sum(added_payment::int),0) p2b from sessions where session_date>='2020-11-16' group by 1,2 order by 1,2",
+      "purpose": "medium pre/post"
+     },
+     "name": "run_sql",
+     "type": "tool_use",
+     "caller": {
+      "type": "direct"
+     }
+    }
+   ],
+   "usage": {
+    "input": 2,
+    "output": 603,
+    "cache_write": 1081,
+    "cache_read": 2612
+   },
+   "cost_usd": 0.018,
+   "latency_s": 5.58
+  },
+  {
+   "key": "dd4489c595977724",
+   "model": "claude-opus-5-5",
+   "content": [
+    {
+     "signature": "CAQSjggKEAgUGAI4AUIIdGhpbmtpbmcSDBZCU5OPmzkL3yekaBoMPnu2aTpKBp5yrrlGIjCiz61k9pR4y4pjw28wdRymF6SZmHJg5pRs31cPWDSN0GyvoESCzxHjjCjeXNWuXSQqqwepwpcoHTvKme0TEKb7M8J5isGAEOI1q2qEMmYlbzDpEBuJt3fZ/AUSAHTySebt19Z3E21DLHo4Keo+5MzjU7wnk0hexbyUuhB47f8rHpnULol/trlbJm4CwJ0VE4295L1MjOUkpVHjhBFnMiW48N15At2AT0kKb3/xd/d/y5UuFI+UPVRPej4DrIywd75G+RYoWH+AruLd5nJMrL5GhZg32mWcpGNTqscmnxcAJMWGc756hp0fXv3ugFPU5f8OvO74Ymy8Wn9B6n23IpEIxPophWsR/9KIRS2U+SMBL92S9UWfpLz/CjdgabqcpSu4/E8eUwdOl4pi13+5775pgW4SjwX/LSrK0CmHXhyhDXc5zWdHlm/AAaUNlXyLPIJRUnVLgjZw+oVHWCL7Jd6hVxNVVqaQPWLma8AM7mNCIhbuxeweHa3I8sVwTAP+MVu255mpRs/dTX1g/LImOXZr7dKK1zYgGBqDryegRDTJenHzpC+UG88Zywj3tbhgmA2F2msfybLcLBLxQNYaJRqLok4zlJn1Pr0FM4N+1k+KCpvwK1aL872OXTCL+2cH2/xJbW/usjl/D+xntA+nmBtLsijwfW0wH2lWe4lYIJarGzHyy/D+ikgx1Gw3GZ4WVnhf6BtBgOS8evzYnhHF2wOw8oqVrT00kc9wjwGxk26cSbClC2pafKi415yQEULV2DfHkQJp6A1EH97jsjdRXodux9l13lvLfpYhloyAwKupFNVXBamSWGsKhxxo7BvBdlTKp7fhKQMJjjtZmt/r5ILPaBnSxDQz3NOra/Z+c0xkRDSEFpn/AdeuqN+kJ36HsvR6n1tqxatBwEm8MwP2uq1B7ER4UWvSe4E7ZnpUJgaY1MXQaxXnTqrzhMgFeGL8+fnrFJUYboFXCFbVYy+PyuRsw6gwFtGLSn3dkQ3sKQ8cBNtU7CBLg+Hgwm62/wIv5s5cTlGfqkU+au557pueynJIQJ6IjIE/31bLsXFlq4BnRfytStkHd76wjrypOcvJ3Cl4ZePo0wVH9183cW1di/pbyiGuzWZuHZq9Docd3YQhnhAHxeSzOxUvUs19f9wk3wyMIjuTeR9Bu5p/YFkfC+qFCcu/idT3NzCEl3OpTQuq+dcyrlOTk8vYNxdpzqzI6y0WrWF1rfUGoPycSACOn2CDOkf8CSOj8WptxZrzgXqcyW0LmCguGCwN72LQb7vTt2o0qBbLhMmX5mafNRg5cgwA4DYTPbo7fuXRuuUGzw0YAQ==",
+     "thinking": "",
+     "type": "thinking"
+    },
+    {
+     "id": "toolu_01NxZq3j17t1GvQhTvU95mC9",
+     "input": {
+      "sql": "select landing_page, count(*) n, sum(case when session_date>='2020-12-25' then 1 else 0 end) n_post, avg(case when session_date<'2020-12-25' then viewed_item::int end) vi_pre, avg(case when session_date>='2020-12-25' then viewed_item::int end) vi_post, sum(case when session_date<'2020-12-25' then added_to_cart::int end)*1.0/nullif(sum(case when session_date<'2020-12-25' then viewed_item::int end),0) atc_pre, sum(case when session_date>='2020-12-25' then added_to_cart::int end)*1.0/nullif(sum(case when session_date>='2020-12-25' then viewed_item::int end),0) atc_post, avg(case when session_date<'2020-12-25' then purchased::int end) cr_pre, avg(case when session_date>='2020-12-25' then purchased::int end) cr_post from sessions where session_date>='2020-11-23' group by 1 order by n desc limit 15",
+      "purpose": "landing page pre/post"
+     },
+     "name": "run_sql",
+     "type": "tool_use",
+     "caller": {
+      "type": "direct"
+     }
+    },
+    {
+     "id": "toolu_01Pmv5EduuZv29Ju1AYsrNc3",
+     "input": {
+      "sql": "select case when session_date>='2020-12-25' then 'post' else 'pre' end p, count(*) n, sum(began_checkout::int) bc, sum((began_checkout and not added_to_cart)::int) bc_no_atc, sum((purchased and not began_checkout)::int) pur_no_bc, sum((added_shipping <> began_checkout)::int) ship_ne_bc, sum((purchased and not added_payment)::int) pur_no_pay from sessions where session_date>='2020-11-16' group by 1",
+      "purpose": "step consistency pre/post"
+     },
+     "name": "run_sql",
+     "type": "tool_use",
+     "caller": {
+      "type": "direct"
+     }
+    }
+   ],
+   "usage": {
+    "input": 2,
+    "output": 785,
+    "cache_write": 1561,
+    "cache_read": 3693
+   },
+   "cost_usd": 0.02425,
+   "latency_s": 7.09
+  },
+  {
+   "key": "48f6859e4fcd444c",
+   "model": "claude-opus-5-5",
+   "content": [
+    {
+     "signature": "CAQS4AYKEAgUGAI4AUIIdGhpbmtpbmcSDJ3EpDTt/ClSj3RZXBoMtetjEOGWTVkp02JVIjC6ZoNjNCn+wruMKXXIYAKtXWxaDqPUrEnkdnI5P+nGk3VC+AivbKzMpw2Dzlme/wUq/QVvD28BtG0Rzdjvf1GaRL1Gu4qNJsDHuUEt6gbUa7l/240BSiahnF4kwg3D1zkndJrrWR2HD7m3eoCxjFNbDKpOi8RTHzj3h1rEOYvX+hZYh9/Q6YUw+CePR4MgsrTecVqudjirYyx2WGJyvTwwUOK/64VjkXpS7Ot+0iDbR3bg6k/2MqgOJvJ7182Xy9D3lHEZlhT8RyeWlEWjLTmNrTlFPR+kGGkAjqwXVuwj6o1ac5yLuqegOqbRZVfSWdIEyKH/cIUoqiEES2LuhgHZfLPuV4xsMGPZcJ+XweVKDTpO8njnHMfr8e6oGtTJH08J+PolzXVKX5RvuIPWRIxPbMb3CLK8AuqYiskE6OYUFHvZzTI97uEuZah1/jQ+z58zxQz3t5xfRPgy1l5UtOUCWjNqOoZR15ttMpV/N8vFvcKrypNYjzNFMfsccgjw0xtw9SdrG0So6A+5AwNJRZB1UTNkV0at/d3RvPMlioiXwn252GdY4835/BUfS0f+j0vH89gkBm7pJFoQ9WeRMEjtNi/DHQZjiYGxHR9ofR4+tj7ll2cNYbHo+A/UdC0kpiAV+PBE5u/5tmAxUT+kcln8fsnDSbIfNav5G6QGFmb7eJmF/UTVHX6fAyenNzyhZmihX9SKJEpgJMC5rE8f9mL1nlrnCda7VrdkW+cHmwxKRheXtUCEmKZmZASagWsURJMtXlvXNs6Oy5zhSTiWGSkoUGIqn1PNYHjfOPJOU0OtpJcxwNpcJF3JoyNNhF4OwOcW0gkQZLIQ0/KRgrQnJoKuGSIddqCwN1LB0rix6Icqj10S50eHAAlQXEEygKoaHypbwkNttzlAmD2olSLIpY/eMGBGXGRay2fO7kSGHurre8JVapEsGVXOOFBzGeLxQWlrRUQ4CtKfsPlZWCNvji4U1LZm8qZ57lWHRXtkZyuhWDCz8CzKb2pjkyE+/Mz3np4Ur3GU1Urkk1eOh3sV22x4p5I1oknTbeG+u8lF4TaY8UlZF1xQF/cjRULciUrbm0MYAQ==",
+     "thinking": "",
+     "type": "thinking"
+    },
+    {
+     "id": "toolu_01Q7JMopaXJ6AJRCx4GDFnuK",
+     "input": {
+      "sql": "select date_trunc('week', session_date) wk, count(*) n, sum(viewed_item::int) vi, sum(added_to_cart::int) atc, sum(purchased::int) pur from sessions where landing_page='/Google+Redesign/Apparel/Google+Dino+Game+Tee' group by 1 order by 1",
+      "purpose": "dino tee landing weekly"
+     },
+     "name": "run_sql",
+     "type": "tool_use",
+     "caller": {
+      "type": "direct"
+     }
+    },
+    {
+     "id": "toolu_01TfGVL6ttqNdRtnXKB2B3rX",
+     "input": {
+      "sql": "select date_trunc('week', s.session_date) wk, i.event_name, count(*) n from items i join sessions s using(session_id) where i.item_name ilike '%dino%' group by 1,2 order by 1,2",
+      "purpose": "dino item events weekly"
+     },
+     "name": "run_sql",
+     "type": "tool_use",
+     "caller": {
+      "type": "direct"
+     }
+    }
+   ],
+   "usage": {
+    "input": 2,
+    "output": 399,
+    "cache_write": 2010,
+    "cache_read": 5254
+   },
+   "cost_usd": 0.01909,
+   "latency_s": 4.76
+  },
+  {
+   "key": "74d807c5c051cabe",
+   "model": "claude-opus-5-5",
+   "content": [
+    {
+     "signature": "CAQSnwgKEAgUGAI4AUIIdGhpbmtpbmcSDKCVn8chowkQkoGt+hoM88MoSpQzCOhBJe9DIjBg388biQSqlIkmR/i4vF4F2I4n4MRtCP06kDHV+g6CPW44ak6kzbLkIRdri7tGC4UqvAdZrioL3488sN2uLs3LV64VsT2dHBQl2+iNXeeuIpgkH17ti31F3Mw/yt3GCYSksuLEoCzM4UjvY2xD4ZXcMDjWU1Md1vV8TENcuM+bjOA6XVXPbyJDWrfUtyizylIyXlHhWAn7dccfnijlmIiyLknt3WQAE33rX0bnwkUW7qyfhTkNDFDIPZX0GN3LmmnM0Ghdx7b5/zrZ9/3EQK6pPhEWHgtrkKkC1y0oouR+vvoA9WLW0fHY/+NlxaVEIE5I5ce1wVYOFu3MN4NOTdpMLdXlCnSAGhnXtBUQbg8hV+kEuj321YOeRJhJ4h5OodJOEoSRvlXbz67RAW6ZonYLv5vAhyV1mnIzXQIt2+50IrX88Hga5Tzs35vmr5Ola66B2PybPJkpyL7OxCSKtR+SArCnmyEzohwkcE9O9GwD9qgqvc5Jk60yc95PB2g8g4HdsTdTfKPXx2v7DJ4zPXBzKkwfZTMN6jju4W4fSQidrtuSHu/q11LewMdPPr0EkgIIXaF3hvRs/j+IN/GsHuiHp4t17YDPuYBGtGohtfN1GPBbKoDXxJ8XpQj1cjUKVznhzIo1bcavJ5R3xyRNMMhwsGyoMyz1dVSrgMaep8/gYRecilandZ+tepkgNub3sZRBBN8w8wdu+Di5VSAwdXFtgKwV3/63n3+WoCjSSgWf6TYb4nGL87xm67EpkW41/e9MBT0i7ZRXWOh+NVGvxcEQlNQvvXVssNIwusRLkB6fYhD/GJ7j5uLr2qNYYTQu/9KMxJeo4vDHl5+ILQSumGvmiq+DUG2CGxS+oWfxfqvqs/eOTSzjU5c7Kq0aHB4BZdvSkWvGw6DNDIdd7B8wF4mjJIz5H3QBsmkn6iak/N/yKNIvl0T6d5XzUiAcDDmezaYdHohuHBuSgA67t/QXiEyKP9m4+Vq26weF2FPXQWShAGwslYaFPIWv4l+sd84c9b0tmGlewloRg7mj1i08XDH9YWO9ylA0W9fRf+dD3WTOH8KWY+/uMg+gr7+oLJJ3XHiZvrr4jWXePUbhfnFQ158LnoTRa4NpRMI8qkq7zkDnnn/8ZQzQuVIjfzsQaNWzb47BN9mkH95ScOS0eOrkbRrHqXxPXTA9HAeL+4Y/3GwU/i7EL6ipz4o0tzUk2vFhedy3FUr/hXtSCH4bKU3jlWv8ZVveqHG5WdDPYdBtFoitG1/9mrVa0ZGJ1w0wulZufatu4LbSBaUNv5OKaBSynzcT8bq37ZB2n8en4tn17btqbKFW2HhyWl97nN5xOjCb3xgB",
+     "thinking": "",
+     "type": "thinking"
+    },
+    {
+     "id": "toolu_01E9bPfgTuRHZVdx3Mmm7KbG",
+     "input": {
+      "sql": "select (landing_page='/Google+Redesign/Apparel/Google+Dino+Game+Tee') dino, count(*) n, sum(viewed_item::int) vi, sum(added_to_cart::int) atc, sum(added_to_cart::int)*1.0/sum(viewed_item::int) atc_rate from sessions where session_date>='2021-01-18' group by 1",
+      "purpose": "dino landing view->cart since Jan 18 vs rest"
+     },
+     "name": "run_sql",
+     "type": "tool_use",
+     "caller": {
+      "type": "direct"
+     }
+    },
+    {
+     "id": "toolu_013ayJ8yyT3y5M97n88Kk7tH",
+     "input": {
+      "sql": "select case when session_date<'2020-11-16' then 'before_nov16' else 'after' end p, count(*) n, sum(added_to_cart::int) atc, sum(began_checkout::int) bc, sum(purchased::int) pur from sessions group by 1",
+      "purpose": "add_to_cart missing early Nov"
+     },
+     "name": "run_sql",
+     "type": "tool_use",
+     "caller": {
+      "type": "direct"
+     }
+    }
+   ],
+   "usage": {
+    "input": 2,
+    "output": 527,
+    "cache_write": 2011,
+    "cache_read": 7264
+   },
+   "cost_usd": 0.02206,
+   "latency_s": 6.38
+  },
+  {
+   "key": "dc9c88ad7c00c319",
+   "model": "claude-opus-5-5",
+   "content": [
+    {
+     "signature": "CAQSzwgKEAgUGAI4AUIIdGhpbmtpbmcSDNebPuO0+Y/MaqnYzxoMxxzQ9jQDN3B/n3OWIjBa+C0m7MFVs2pv42DYMm7OgPgP9kcu9YiMzd3jCssjLmUPn0XEr1eDoHoKS3+1Ex8q7Ac2+x6xd35XdHir0p6SnnBFX2tZVn9SAXIlUf851qs5fcz133LDzqWrGtfUBnXZl47VleuLKUCjJ3VT0P1DSdmkDpx8l4joJ5yXphlpFGePh33kdg1OUpDSWFUvUGXwGVESko4tHsMD4sanVIdgE8UFNwXsDXd7EmhVLUgk8sAL9GJSSUFYaUOm9ma74zAO66tP2EHnimQjPLE/ULkeWaSfwTSv9hmshd7HW4pqazNDIbMQVv3Csf/qFBa/PYz1paQvIG5jNSYqteVjmr86bTvvpSb6fFr4FrQEGOeb2S/2JBjfNiDfsWzQh/FMSriUNMbT+D/5XqvGltI/WRCoLBBEpb9Si2JWXyIqXGSUrY3R5vVJxGk6muem2wqqBNzirYpnrROfjjQ8MLAkvOr9trunAHSQ9Veur7xfm+p5WJPmAthbRG6aL2+CapY7NzkXUWcPzQfSa4uS2kgaUtqX9nUovBmI80h++ViOmOdat+c0hYIub24qKkfrE2Ie9OJPDHoGXt+7pRtWdW6hPR4CTHKPE5OdOuQc0BF47Wo2fuv3j8N19QGkFyM5IsvqeycP4npiPFLyeWw32LrPZxYLFjwwKbSDaswzUifahHZxllJdB9598z2EQxblvW6piENbf0psMOR9W6yZBJsfHd9lZzy+vbmPzppnfI4G0rmO6ropk6myDrTTZJ2Pb+CUn5TgdSTHZr2pQPpDEHS/EFotHvICQNSuQAyvmdxVxevvKiiD/r8g6mnKrm6uDhvGGVGm8lNmL1rCgRxmOjVc/GgDKAH1wczNaDNwSnbqlXLwmdTJpZAwa3efL6xXOipVh9VsZH3+BXs9XKH5pbQLM1VMso/9mj6TAj7slb/AeSQVraBiDSHEONe5092orsKpzhJeKGaXl0VakLUKHaLtLxEz90r1bqNIn+U0c6b5kVfPALseQiu5mhv3/tWZ5UIOi64LZFmvg6DzpgeP+6IUGx54PuxweH+uVFEGf4HQx2YbF1FypQ+9Zarb/N/KTQ8PVwvn+KcFl3MX/6bW7O5WkpOBHj00WKlU7oHkFzQO1UJBsPQHs8W/++AzELfJAVRGTpRz5ty8lpYlJEDTgn6AuivohlkoxlJLlhbXrCzK9zfjJ8e1eehOIIocgEJosB5uX7LfTOvnscWH2rsNROQgq1iRc/NuHZoyFyUnA5PdNtm3dNi7Xw66sRCC89IFAFHXS/rQXZKayr9A7WbL2az6XJwRXiXEv+qO1Wl9MoCxdeHquZ62Waovx8+2M/krjkVWojxotrtamQynvNN+IDuiUsd9kTXybFkgfMtSQ2MIJ07gNwZ0WdbWeL3Qfwgi2xOOfxgB",
+     "thinking": "",
+     "type": "thinking"
+    },
+    {
+     "id": "toolu_01QDruoyWE52FgfLQb4gRzy8",
+     "input": {
+      "sql": "select (session_number=1) new_user, case when session_date between '2020-12-01' and '2020-12-24' then 'dec' when session_date between '2020-12-26' and '2021-01-17' then 'trough' when session_date>='2021-01-18' then 'late_jan' end p, count(*) n, avg(viewed_item::int) vi, sum(added_to_cart::int)*1.0/nullif(sum(viewed_item::int),0) v2a, sum(began_checkout::int)*1.0/nullif(sum(added_to_cart::int),0) a2c, sum(purchased::int)*1.0/nullif(sum(began_checkout::int),0) c2p, avg(purchased::int) cr from sessions where session_date>='2020-12-01' and session_date<>'2020-12-25' group by 1,2 order by 1,2",
+      "purpose": "new vs returning across periods, step rates"
+     },
+     "name": "run_sql",
+     "type": "tool_use",
+     "caller": {
+      "type": "direct"
+     }
+    },
+    {
+     "id": "toolu_016aNq2Y7mPnD46xiKNyZsmT",
+     "input": {
+      "sql": "select country, count(*) n, avg(case when session_date between '2020-12-01' and '2020-12-24' then purchased::int end) cr_dec, avg(case when session_date between '2020-12-26' and '2021-01-17' then purchased::int end) cr_trough, avg(case when session_date>='2021-01-18' then purchased::int end) cr_latejan from sessions where session_date>='2020-12-01' group by 1 order by n desc limit 8",
+      "purpose": "country cr by period"
+     },
+     "name": "run_sql",
+     "type": "tool_use",
+     "caller": {
+      "type": "direct"
+     }
+    }
+   ],
+   "usage": {
+    "input": 2,
+    "output": 723,
+    "cache_write": 746,
+    "cache_read": 9275
+   },
+   "cost_usd": 0.02005,
+   "latency_s": 7.25
+  },
+  {
+   "key": "5ca76e01d7fa5dba",
+   "model": "claude-opus-5-5",
+   "content": [
+    {
+     "signature": "CAQShwsKEAgUGAI4AUIIdGhpbmtpbmcSDJHc1iIylJqQ5h13ABoMUQMs/5u+aTJAWceNIjAc9jW9sUXsvlKK08aGez45T7jYBpogLEikAKd6wugReMc5R4/2KucWTsFruTnlb4IqpArLdMVI45UnmmWGDxS2tMrHReUgGGJgk3uy8kkWlrRFxmb4FPp1lbvsWvOsXwXfRHsAbpwQEis8cXQ4fFjmHwPm6s7+/pcOkc9xjNU5TGzIuW4xyHxIoc3IOJD7VnP6xHA4z4vfgtBW7MBdJex2yw3HwKBfyk/06Fi30o8IDbo0EVULFLykcl8KYMzySwZijkt2+fVS4H27P08ooG+Sme41/OtP8U7ATnhKF+gARDqkTfrqf22UJoA8j8AYxluEj4oibrceUM1MP5pWIYrSHIw306UYZbH5i8EQOZmtpZIme/9zi/IA07kmic40rvC5b2XMCSOKIwn33a98TKhlxT3e1a+B0VhFQhQM/ZGgX0n01l9aj6kEq0MmD3oTt88+WKcW7kiLO5q88L9qA7Iszc57qzSSPPiDSjm2dBgUW7LEvhnGvWY4EJ7JuRIBZxoYROSZ+29bEPOlPjgEkpe1v61JqL62TS5y8UNbtdwOtoyvytymXKveC/8rncd+IHDuuQvakLSAm5zwlaoubGql5O139RlOpiySiTusJ2HRqc7QAa9Q31/rbJn3I6f4MQWq59jjPJTpToeUWa+qeWYakQ6t7SyNxJs3kFuzD1igbBzr8G0NGr7rDEaTZKzYgws6kdEQ1cIh34tqE0hOqOBuVg40juaiUfC/myQGwI57ZulGzv2ZNkE7l/ktoof34KsRTnWeaaquZcULIXa0dtBwbHD29mg14eRhTFB57cUZIT2JWI4LbuWQ8dTVmoCAblU4MeA8ccqHOkafrYmzmkkju+XPoKM2kXlcB2HBHi2sz6bXoojlwDdkEWJgpqaoJucB/VZL50Pusoi+7dtNhBoxjkCnoLZsif/UlwoQgyV/7BZpd6tyZCe45A5huA2UwOepelBP2gQA0/CEw3J7GvbbxZIZFlQOgLtEBaNcoQe0T2LFDEuirD00trH/YtQVGcDfhULLHNyyWjxiOzi98lSmYf7TAxxLACdI74f5EZE2iE1mRyB3jnoyjaEJqCuyMpZG4EBbY68ElUVCxlURqraU2ScHhfAdEyb0wxXNmib6sMif9n0N4QA0TWf7kG/X5nLIlASeUB2Wt0h4gslPjU2k5ljJ0QUeHvVurL9gYy64yBG4+35A+EVDdL+JGWNv24N2StngcvSzBtrdCfKJ/5gCyo3G8oYTb45k4D07czRo+Rq4x5XN8k8bPj21H5iLSHpv4Dl8vTiPdnJ3ZxXOgxPXhwgQDKNjydKd/BYN6CcoXSz75UyaIfNNcHgLInc2hVM3hhcYiqGIiKgf+R5rPxXOT0xbuQq2VSQ5nRQtqhJtDM8hWnd7OFihFn3gzXcaAyYVaEUVWn+dsSuYqi2eIsdySrSLLoH7y55OcD+5HCOmXUBjOuw8thoYb40Yitpbrk1N2JWNCz4+Ls91fpelEQ2Y/hkef+d3xbKH6mHAGBHaDNYC3CfFhGWr0xHAZl6tB5/X9YVz5QGrmEegBn6lf0MFNSlBEzHuAjA4kugFJytvyyuv3hcbIm2mIj10W0QnYziLeN50kFdylPSgvTmn+om0p36Y2ExuHpIyPvVp5FdpNjfSjXbR5CueviiZ/mnT/iqwoW88KZAqLPlHXJe8AwGvpwGzZrnLtPsUC8Wr1nb3nxssr4oOT/NCXPEnhkEx7oFIZJt50Zz/nJ05fLwJSKbpsKpk+fWOYdQznoMqBtIdmlrfQtA171fYUI5Uc2mNrs/zINjtOO8gFn2s+NTYGSxi3FReBhJZsxgB",
+     "thinking": "",
+     "type": "thinking"
+    },
+    {
+     "id": "toolu_018HZbSnUqGyonVSc3pfBxZ4",
+     "input": {
+      "title": "Dino Game Tee landing page: shoppers view the item but almost nobody can add it to cart since Jan 18",
+      "evidence": [
+       {
+        "claim": "Sessions landing on /Google+Redesign/Apparel/Google+Dino+Game+Tee since Jan 18 that viewed an item",
+        "value": 1928,
+        "query_id": "q8"
+       },
+       {
+        "claim": "Of those, add-to-cart events recorded",
+        "value": 3,
+        "query_id": "q8"
+       },
+       {
+        "claim": "View-to-cart rate on that landing page since Jan 18",
+        "value": 0.001556,
+        "query_id": "q8"
+       },
+       {
+        "claim": "View-to-cart rate for all other landing pages since Jan 18",
+        "value": 0.213871,
+        "query_id": "q8"
+       },
+       {
+        "claim": "Item views from this landing page in week of Jan 18 (vs 22 the week before)",
+        "value": 876,
+        "query_id": "q6"
+       }
+      ],
+      "what_to_check": "Load the Dino Game Tee product page on desktop and mobile. Check that the add-to-cart button works (size/variant selector, stock status) and that the add_to_cart tag fires. Also check what changed around Jan 18: view_item events from this page jumped from about 20 a week to about 900, which points to a page or tag deploy, or a duplicate view_item firing.",
+      "affects": "Late-January view-to-cart and conversion rates, mainly for new users (their view-to-cart rate fell to 13.5% in late Jan). Any leak measured at viewed_item to added_to_cart after Jan 18 is distorted by this page."
+     },
+     "name": "flag_data_issue",
+     "type": "tool_use",
+     "caller": {
+      "type": "direct"
+     }
+    },
+    {
+     "id": "toolu_01YKrPjfbg6TMSa88wASk4a4",
+     "input": {
+      "title": "add_to_cart was not tracked before Nov 16",
+      "evidence": [
+       {
+        "claim": "Sessions before Nov 16",
+        "value": 50124,
+        "query_id": "q9"
+       },
+       {
+        "claim": "add_to_cart flags recorded before Nov 16",
+        "value": 1,
+        "query_id": "q9"
+       },
+       {
+        "claim": "Purchases recorded before Nov 16 (so carts did exist)",
+        "value": 603,
+        "query_id": "q9"
+       }
+      ],
+      "what_to_check": "Confirm when the add_to_cart tag went live. Leave pre-Nov 16 data out of any cart-step comparison.",
+      "affects": "Any cart-rate baseline that includes early November, and full-period view-to-cart or cart-to-checkout rates."
+     },
+     "name": "flag_data_issue",
+     "type": "tool_use",
+     "caller": {
+      "type": "direct"
+     }
+    }
+   ],
+   "usage": {
+    "input": 2,
+    "output": 1158,
+    "cache_write": 1346,
+    "cache_read": 10021
+   },
+   "cost_usd": 0.0319,
+   "latency_s": 11.96
+  },
+  {
+   "key": "13869a0d8b47f603",
+   "model": "claude-opus-5-5",
+   "content": [
+    {
+     "id": "toolu_01KMkNUeXg1A1AjBiQvYACFM",
+     "input": {
+      "answer": "Most of the drop is seasonal. I found no new break in the checkout funnel, but one product page looks broken since Jan 18 and needs checking. Conversion went from about 1.7\u20131.8% before Christmas to about 0.9% after it, and it fell about the same amount on every device, every traffic source, every major country, and for both new and returning shoppers. Fewer shoppers looked at products (about 25% of sessions down to about 15%) and fewer went from viewing to checkout. Shoppers who did start checkout still finished it at the same rate as before. Conversion was coming back by the week of Jan 18 (about 1.2\u20131.4%). The page that looks broken is the Google Dino Game Tee landing page: since Jan 18 it recorded 1,928 sessions that viewed an item but only 3 add-to-carts (0.16%, against 21% for other landing pages), so someone should check the add-to-cart button and its tracking tag. Also, add-to-cart wasn't tracked at all before Nov 16, so don't use early November as a baseline for the cart step."
+     },
+     "name": "finish",
+     "type": "tool_use",
+     "caller": {
+      "type": "direct"
+     }
+    }
+   ],
+   "usage": {
+    "input": 2,
+    "output": 393,
+    "cache_write": 1250,
+    "cache_read": 11367
+   },
+   "cost_usd": 0.01639,
+   "latency_s": 5.77
+  }
+ ]
+}
